@@ -1,0 +1,585 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head><base target="_blank">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Phase 2 — Process Mapping | NAV-AI Engine</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --bg: #071628;
+            --bg2: #0c1f36;
+            --surface: #102035;
+            --border: rgba(99, 179, 255, 0.12);
+            --accent: #3b82f6;
+            --accent2: #8b5cf6;
+            --gold: #f59e0b;
+            --green: #10b981;
+            --red: #ef4444;
+            --cyan: #06b6d4;
+            --text: #e2e8f0;
+            --muted: #64748b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 80% 0%, rgba(139, 92, 246, 0.18) 0%, transparent 60%), radial-gradient(ellipse 60% 50% at 20% 80%, rgba(59, 130, 246, 0.12) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 3rem;
+            background: rgba(5, 9, 18, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border)
+        }
+
+        .nav-brand {
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: var(--cyan);
+            text-transform: uppercase;
+            text-decoration: none
+        }
+
+        .nav-pill {
+            font-size: 0.75rem;
+            color: var(--muted);
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            padding: 0.3rem 0.8rem;
+            border-radius: 999px
+        }
+
+        .page-wrap {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 7rem 2rem 5rem
+        }
+
+        .doc-header {
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .doc-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.25);
+            border-radius: 999px;
+            padding: 0.3rem 0.9rem;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            color: var(--accent2);
+            text-transform: uppercase;
+            margin-bottom: 1.5rem
+        }
+
+        .doc-header h1 {
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 0.8rem
+        }
+
+        .doc-header h1 span {
+            background: linear-gradient(135deg, var(--accent2), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .doc-header p {
+            color: var(--muted);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            max-width: 680px
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem
+        }
+
+        .sec-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0
+        }
+
+        /* COMPARE LAYOUT */
+        .compare-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 4rem
+        }
+
+        @media(max-width:900px) {
+            .compare-wrap {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .flow-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            overflow: hidden
+        }
+
+        .flow-panel-header {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .state-badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.3rem 0.8rem;
+            border-radius: 999px
+        }
+
+        .as-is-badge {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--red);
+            border: 1px solid rgba(239, 68, 68, 0.3)
+        }
+
+        .to-be-badge {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--green);
+            border: 1px solid rgba(16, 185, 129, 0.3)
+        }
+
+        .flow-title {
+            font-size: 1rem;
+            font-weight: 700
+        }
+
+        .flow-subtitle {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 0.2rem
+        }
+
+        /* Override mermaid background */
+        .mermaid {
+            background: transparent !important;
+            margin-top: 1rem
+        }
+
+        /* Pain point list */
+        .pain-list {
+            margin-top: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem
+        }
+
+        .pain-item {
+            background: rgba(239, 68, 68, 0.05);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.7rem;
+            font-size: 0.82rem
+        }
+
+        .pain-icon {
+            flex-shrink: 0;
+            margin-top: 1px
+        }
+
+        .pain-item p {
+            color: var(--muted);
+            line-height: 1.5
+        }
+
+        .pain-item strong {
+            color: var(--red)
+        }
+
+        /* gain list */
+        .gain-list {
+            margin-top: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem
+        }
+
+        .gain-item {
+            background: rgba(16, 185, 129, 0.05);
+            border: 1px solid rgba(16, 185, 129, 0.15);
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.7rem;
+            font-size: 0.82rem
+        }
+
+        .gain-item p {
+            color: var(--muted);
+            line-height: 1.5
+        }
+
+        .gain-item strong {
+            color: var(--green)
+        }
+
+        /* architecture section */
+        .arch-section {
+            margin-bottom: 4rem
+        }
+
+        .arch-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-top: 1rem
+        }
+
+        .layer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem
+        }
+
+        .layer {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.2rem;
+            position: relative;
+            overflow: hidden
+        }
+
+        .layer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--layer-color, var(--accent))
+        }
+
+        .layer-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--muted);
+            margin-bottom: 0.6rem
+        }
+
+        .layer h4 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem
+        }
+
+        .layer p {
+            font-size: 0.78rem;
+            color: var(--muted);
+            line-height: 1.6
+        }
+
+        .layer-tag {
+            display: inline-block;
+            margin-top: 0.7rem;
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            background: rgba(59, 130, 246, 0.08);
+            color: var(--muted)
+        }
+    </style>
+<style>nav { display: none !important; } body, html { padding-top: 0 !important; }</style></head>
+
+<body>
+    <nav>
+        <a href="index.html" class="nav-brand">← NAV-AI Engine</a>
+        <div style="display:flex;align-items:center;gap:1rem">
+            <span style="font-size:0.76rem;font-weight:600;color:#94a3b8;white-space:nowrap">Developed by <strong
+                    style="color:#e2e8f0;font-weight:700">Prakush Shende</strong> &nbsp;·&nbsp; <span
+                    style="color:#f59e0b">Demo Version</span></span>
+            <span class="nav-pill">Phase 02 · Process Mapping</span>
+        </div>
+    </nav>
+
+    <div class="page-wrap">
+        <div class="doc-header">
+            <div class="doc-badge">🗺️ Process Mapping &amp; Solution Architecture</div>
+            <h1>As-Is vs <span>To-Be Workflow</span></h1>
+            <p>A side-by-side comparison of the current manual reconciliation process and the proposed AI-augmented
+                workflow, with annotated pain points and design gains.</p>
+        </div>
+
+        <!-- COMPARE -->
+        <div class="compare-wrap">
+
+            <!-- AS-IS -->
+            <div class="flow-panel">
+                <div class="flow-panel-header">
+                    <span class="state-badge as-is-badge">AS-IS</span>
+                    <div>
+                        <div class="flow-title">Current State — Manual Process</div>
+                        <div class="flow-subtitle">Static rules · High false-positive rate</div>
+                    </div>
+                </div>
+                <div class="mermaid">
+                    flowchart TD
+                    A(["📥 EOD Data Ingestion\nCustodian Feed + Internal Ledger"])
+                    B["🔍 Static Rule Engine\nTolerance thresholds applied"]
+                    C(["📋 Break Report Generated\n500-800 exceptions flagged"])
+                    D["📧 Email Distribution\nBreak report sent to team"]
+                    E["☑️ Manual Investigation\nFund Accountant reviews each break"]
+                    F{Is it a\nreal break?}
+                    G["📄 Spreadsheet Adjustment\nManual journal entry raised"]
+                    H["📩 Custodian Email\nQuery sent - 24h+ response time"]
+                    I(["✅ NAV Strike\n4-5 hours after EOD"])
+
+                    A --> B --> C --> D --> E --> F
+                    F -- "Yes (~30%)" --> G --> I
+                    F -- "No / Unsure (~70%)" --> H --> E
+
+                    style A fill:#1e2a3a,stroke:#3b82f6,color:#e2e8f0
+                    style C fill:#2d1515,stroke:#ef4444,color:#e2e8f0
+                    style I fill:#1a2a1a,stroke:#10b981,color:#e2e8f0
+                    style F fill:#2a2412,stroke:#f59e0b,color:#e2e8f0
+                </div>
+                <div class="pain-list">
+                    <div class="pain-item"><span class="pain-icon">🔴</span>
+                        <p><strong>70% false positives</strong> — static rules cannot distinguish market noise from
+                            genuine errors</p>
+                    </div>
+                    <div class="pain-item"><span class="pain-icon">🔴</span>
+                        <p><strong>4–5 hr NAV delay</strong> — manual investigation is the critical path bottleneck</p>
+                    </div>
+                    <div class="pain-item"><span class="pain-icon">🔴</span>
+                        <p><strong>No root-cause context</strong> — accountants must research corporate actions manually
+                        </p>
+                    </div>
+                    <div class="pain-item"><span class="pain-icon">🔴</span>
+                        <p><strong>No audit trail</strong> — spreadsheet adjustments are hard to trace for compliance
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TO-BE -->
+            <div class="flow-panel">
+                <div class="flow-panel-header">
+                    <span class="state-badge to-be-badge">TO-BE</span>
+                    <div>
+                        <div class="flow-title">Future State — AI-Driven Process</div>
+                        <div class="flow-subtitle">ML triage · Confidence scoring · Auto-clear</div>
+                    </div>
+                </div>
+                <div class="mermaid">
+                    flowchart TD
+                    A(["📥 Automated EOD Ingestion\nPositions · Cash · Pricing · Corp Actions"])
+                    B["🤖 AI Triage Engine\nML model scores each exception"]
+                    C{Confidence\nScore?}
+                    D(["✅ Auto-Cleared\nLogged for audit trail"])
+                    E["📊 AI Confidence Queue\nHigh-priority items surfaced with explanation"]
+                    F["👤 Human Review\nFund Accountant sees only true breaks"]
+                    G["🔧 Guided Resolution\nAI suggests root cause + action"]
+                    H(["✅ NAV Strike\n~2 hours after EOD"])
+
+                    A --> B --> C
+                    C -- "High ≥ 90%" --> D --> H
+                    C -- "Medium 60-90%" --> E --> F --> G --> H
+                    C -- "Low <60%" --> F
+
+                        style A fill:#1e2a3a,stroke:#06b6d4,color:#e2e8f0
+                        style D fill:#1a2a1a,stroke:#10b981,color:#e2e8f0
+                        style H fill:#1a2a1a,stroke:#10b981,color:#e2e8f0
+                        style C fill:#1e1a2e,stroke:#8b5cf6,color:#e2e8f0
+                        style B fill:#1e1a2e,stroke:#8b5cf6,color:#e2e8f0
+                </div>
+                <div class="gain-list">
+                    <div class="gain-item"><span>🟢</span>
+                        <p><strong>55%+ auto-clear rate</strong> — ML suppresses confirmed false positives, logged
+                            automatically</p>
+                    </div>
+                    <div class="gain-item"><span>🟢</span>
+                        <p><strong>NAV strike in ~2 hrs</strong> — removed manual triage from the critical path</p>
+                    </div>
+                    <div class="gain-item"><span>🟢</span>
+                        <p><strong>AI root-cause explanation</strong> — every queued item shows "70% Prob: Corp Action"
+                            context</p>
+                    </div>
+                    <div class="gain-item"><span>🟢</span>
+                        <p><strong>Immutable audit log</strong> — every auto-cleared item is compliance-ready with model
+                            decision recorded</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ARCHITECTURE -->
+        <div class="arch-section">
+            <h2><span class="sec-icon" style="background:rgba(6,182,212,0.1)">🏗️</span> Solution Architecture — AI
+                Engine Layers</h2>
+            <div class="arch-card">
+                <div class="mermaid">
+                    flowchart LR
+                    subgraph INPUTS["📡 Data Inputs"]
+                    I1["SWIFT MT940\nCash Balances"]
+                    I2["SWIFT MT535\nPosition Statements"]
+                    I3["Bloomberg / Reuters\nPricing Feeds"]
+                    I4["Corporate Action\nDatabase"]
+                    end
+
+                    subgraph ENGINE["🤖 AI Exception Engine"]
+                    E1["Feature Engineering\nService"]
+                    E2["ML Classification\nModel\n(Random Forest + XGBoost)"]
+                    E3["Confidence Scorer\n& Explainer"]
+                    end
+
+                    subgraph OUTPUT["📊 Output Layer"]
+                    O1["Auto-Clear\nService"]
+                    O2["Exception Queue\nUI"]
+                    O3["Audit Log\nDatabase"]
+                    end
+
+                    INPUTS --> ENGINE
+                    ENGINE --> OUTPUT
+
+                    style INPUTS fill:#0f1829,stroke:#3b82f6,color:#e2e8f0
+                    style ENGINE fill:#1a1428,stroke:#8b5cf6,color:#e2e8f0
+                    style OUTPUT fill:#0f2218,stroke:#10b981,color:#e2e8f0
+                </div>
+                <div class="layer-grid" style="margin-top:2rem">
+                    <div class="layer" style="--layer-color:#3b82f6">
+                        <div class="layer-num">LAYER 01</div>
+                        <h4>Data Ingestion</h4>
+                        <p>Automated EOD pull from custodian SWIFT feeds, internal OMS ledger, Bloomberg pricing, and
+                            the corporate action calendar.</p>
+                        <span class="layer-tag">SWIFT · FTP/SFTP · API</span>
+                    </div>
+                    <div class="layer" style="--layer-color:#8b5cf6">
+                        <div class="layer-num">LAYER 02</div>
+                        <h4>Feature Engineering</h4>
+                        <p>Compute derived signals: price delta %, asset class, counterparty, historical vol, CA flag,
+                            settlement cycle, break age.</p>
+                        <span class="layer-tag">Python · Pandas · SQL</span>
+                    </div>
+                    <div class="layer" style="--layer-color:#06b6d4">
+                        <div class="layer-num">LAYER 03</div>
+                        <h4>ML Classification</h4>
+                        <p>Trained on 18+ months of labelled historical breaks. Outputs break category and probability
+                            score for each exception.</p>
+                        <span class="layer-tag">XGBoost · SHAP · scikit-learn</span>
+                    </div>
+                    <div class="layer" style="--layer-color:#10b981">
+                        <div class="layer-num">LAYER 04</div>
+                        <h4>Decision &amp; Action</h4>
+                        <p>Auto-clear items above 90% confidence. Route medium-confidence items to queue with AI
+                            explanation. Flag all to audit log.</p>
+                        <span class="layer-tag">Rules Engine · REST API</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            themeVariables: {
+                primaryColor: '#1e293b',
+                primaryTextColor: '#e2e8f0',
+                primaryBorderColor: '#334155',
+                lineColor: '#475569',
+                secondaryColor: '#0f1829',
+                tertiaryColor: '#1e2a3a',
+                background: 'transparent',
+                mainBkg: '#0f1829',
+                nodeBorder: '#334155',
+                clusterBkg: '#0b1120',
+                titleColor: '#e2e8f0',
+                edgeLabelBackground: '#0f1829',
+                fontFamily: 'Inter, sans-serif',
+                fontSize: '13px'
+            }
+        });
+    </script>
+
+    <footer
+        style="position:relative;z-index:1;text-align:center;padding:2.5rem 2rem;color:var(--muted);font-size:0.8rem;border-top:1px solid var(--border)">
+        <div style="margin-bottom:0.3rem">Phase 02 — Process Mapping &amp; Architecture &nbsp;·&nbsp; NAV-AI
+            Reconciliation Engine</div>
+        <div>Developed by <span style="color:var(--accent)">Prakush Shende</span> &nbsp;·&nbsp; <span
+                style="color:var(--gold)">Demo Version</span></div>
+    </footer>
+</body>
+
+</html>

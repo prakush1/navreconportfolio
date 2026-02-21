@@ -1,0 +1,1656 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <base target="_blank">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Phase 4 — NAV Controller Dashboard | NAV-AI Engine</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --bg: #071628;
+            --bg2: #0c1f36;
+            --surface: #102035;
+            --surface2: #0d1e30;
+            --border: rgba(99, 179, 255, 0.10);
+            --border2: rgba(99, 179, 255, 0.20);
+            --accent: #3b82f6;
+            --accent2: #6366f1;
+            --accent3: #06b6d4;
+            --gold: #f59e0b;
+            --green: #10b981;
+            --red: #ef4444;
+            --orange: #f97316;
+            --text: #e2e8f0;
+            --muted: #64748b;
+            --muted2: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 10% 0%, rgba(59, 130, 246, 0.14) 0%, transparent 55%), radial-gradient(ellipse 60% 50% at 90% 100%, rgba(99, 102, 241, 0.10) 0%, transparent 55%);
+            pointer-events: none;
+            z-index: 0
+        }
+
+        /* ── NAVBAR ── */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            background: rgba(7, 22, 40, 0.92);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border2);
+            padding: 0 2rem;
+            display: flex;
+            align-items: stretch;
+            height: 54px
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem
+        }
+
+        .nav-logo {
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            color: var(--accent3);
+            text-transform: uppercase
+        }
+
+        .nav-divider {
+            width: 1px;
+            height: 20px;
+            background: var(--border2)
+        }
+
+        .nav-title {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--muted2)
+        }
+
+        .nav-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 1rem
+        }
+
+        .nav-owner {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--muted);
+            letter-spacing: 0.03em;
+            padding: 0 0.6rem;
+            border-right: 1px solid var(--border2)
+        }
+
+        .nav-owner span {
+            color: var(--accent3);
+            font-weight: 700
+        }
+
+        .nav-status {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--green)
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            animation: pulse 2s infinite
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, .5)
+            }
+
+            50% {
+                opacity: .7;
+                box-shadow: 0 0 0 5px rgba(16, 185, 129, 0)
+            }
+        }
+
+        .nav-fund-selector {
+            background: rgba(59, 130, 246, 0.08);
+            border: 1px solid var(--border2);
+            border-radius: 8px;
+            padding: 0.3rem 0.7rem;
+            color: var(--text);
+            font-size: 0.8rem;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            outline: none
+        }
+
+        .nav-fund-selector option {
+            background: #0c1e35
+        }
+
+        .nav-date {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--muted);
+            padding: 0.3rem 0.8rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 8px
+        }
+
+        .nav-back {
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-decoration: none;
+            padding: 0.3rem 0.8rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            transition: border-color .2s, color .2s
+        }
+
+        .nav-back:hover {
+            border-color: var(--accent);
+            color: var(--text)
+        }
+
+        /* ── SIMULATION BAR ── */
+        .sim-bar {
+            position: sticky;
+            top: 54px;
+            z-index: 190;
+            background: rgba(7, 22, 40, 0.97);
+            border-bottom: 1px solid rgba(99, 179, 255, 0.12);
+            padding: 0.4rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            min-height: 54px;
+            flex-wrap: wrap;
+            backdrop-filter: blur(10px)
+        }
+
+        .sim-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--muted2);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+            padding-right: 0.6rem;
+            border-right: 1px solid var(--border)
+        }
+
+        .sim-badge {
+            font-size: 0.6rem;
+            font-weight: 700;
+            padding: 0.15rem 0.5rem;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--gold);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            animation: badgePulse 2.5s infinite
+        }
+
+        @keyframes badgePulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .5
+            }
+        }
+
+        .sim-btn {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.3rem 0.85rem;
+            border-radius: 8px;
+            border: 1px solid;
+            cursor: pointer;
+            letter-spacing: 0.03em;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            height: 30px;
+            white-space: nowrap
+        }
+
+        .sim-btn-demo {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: rgba(99, 102, 241, 0.4);
+            color: #a5b4fc
+        }
+
+        .sim-btn-demo:hover {
+            background: rgba(99, 102, 241, 0.22);
+            box-shadow: 0 0 16px rgba(99, 102, 241, 0.25)
+        }
+
+        .sim-btn-db {
+            background: rgba(16, 185, 129, 0.08);
+            border-color: rgba(16, 185, 129, 0.3);
+            color: #34d399
+        }
+
+        .sim-btn-db:hover {
+            background: rgba(16, 185, 129, 0.18);
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.2)
+        }
+
+        .sim-btn-ingest {
+            background: rgba(6, 182, 212, 0.08);
+            border-color: rgba(6, 182, 212, 0.3);
+            color: #67e8f9
+        }
+
+        .sim-btn-ingest:hover {
+            background: rgba(6, 182, 212, 0.18);
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.2)
+        }
+
+        .sim-btn-reset {
+            background: rgba(239, 68, 68, 0.06);
+            border-color: rgba(239, 68, 68, 0.25);
+            color: #fca5a5
+        }
+
+        .sim-btn-reset:hover {
+            background: rgba(239, 68, 68, 0.15)
+        }
+
+        .sim-spacer {
+            flex: 1
+        }
+
+        .sim-note {
+            font-size: 0.65rem;
+            color: var(--muted);
+            font-style: italic;
+            white-space: nowrap
+        }
+
+        .sim-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed
+        }
+
+        /* ── LAYOUT ── */
+        .layout {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            gap: 1.8rem;
+            padding: 2rem 2.2rem 2.5rem;
+            grid-template-rows: auto auto auto
+        }
+
+        .row {
+            display: grid;
+            gap: 1.6rem
+        }
+
+        .row-kpis {
+            grid-template-columns: repeat(4, 1fr)
+        }
+
+        .row-mid {
+            grid-template-columns: 1fr 1fr
+        }
+
+        .row-bottom {
+            grid-template-columns: 2fr 1fr
+        }
+
+        @media(max-width:1100px) {
+
+            .row-mid,
+            .row-bottom {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media(max-width:700px) {
+            .row-kpis {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+
+        /* ── CARD ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 1.8rem 2rem;
+            position: relative;
+            overflow: hidden
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(99, 179, 255, 0.15), transparent)
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.4rem
+        }
+
+        .card-title {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--muted2)
+        }
+
+        .card-badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase
+        }
+
+        .badge-live {
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--green);
+            border: 1px solid rgba(16, 185, 129, 0.3)
+        }
+
+        .badge-ai {
+            background: rgba(99, 102, 241, 0.12);
+            color: #a78bfa;
+            border: 1px solid rgba(99, 102, 241, 0.3)
+        }
+
+        .badge-info {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--accent3);
+            border: 1px solid rgba(6, 182, 212, 0.25)
+        }
+
+        /* ── KPI ── */
+        .kpi-val {
+            font-size: 2.6rem;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            line-height: 1;
+            margin-bottom: 0.5rem
+        }
+
+        .kpi-label {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-bottom: 0.7rem
+        }
+
+        .kpi-trend {
+            font-size: 0.72rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px
+        }
+
+        .trend-up {
+            color: var(--green);
+            background: rgba(16, 185, 129, 0.08)
+        }
+
+        .trend-neutral {
+            color: var(--muted2);
+            background: rgba(255, 255, 255, 0.04)
+        }
+
+        /* ── HEATMAP ── */
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: auto repeat(5, 1fr);
+            gap: 4px;
+            font-size: 0.72rem;
+            align-items: center
+        }
+
+        .hm-col-label {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 0.3rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase
+        }
+
+        .hm-row-label {
+            color: var(--muted);
+            font-size: 0.7rem;
+            font-weight: 600;
+            white-space: nowrap;
+            padding-right: 0.5rem
+        }
+
+        .hm-cell {
+            border-radius: 8px;
+            padding: 0.55rem 0.3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: transform .15s, box-shadow .15s;
+            position: relative;
+            min-height: 42px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px
+        }
+
+        .hm-cell:hover {
+            transform: scale(1.06);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, .4);
+            z-index: 10
+        }
+
+        .hm-val {
+            font-weight: 700;
+            font-size: 0.75rem;
+            line-height: 1
+        }
+
+        .hm-count {
+            font-size: 0.6rem;
+            opacity: 0.75
+        }
+
+        .sev0 {
+            background: rgba(16, 185, 129, 0.12);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.2)
+        }
+
+        .sev1 {
+            background: rgba(245, 158, 11, 0.13);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.25)
+        }
+
+        .sev2 {
+            background: rgba(249, 115, 22, 0.15);
+            color: #fb923c;
+            border: 1px solid rgba(249, 115, 22, 0.3)
+        }
+
+        .sev3 {
+            background: rgba(239, 68, 68, 0.18);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.35)
+        }
+
+        .sev4 {
+            background: rgba(239, 68, 68, 0.30);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.55)
+        }
+
+        /* ── QUEUE ── */
+        .queue-filters {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap
+        }
+
+        .qf-btn {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.3rem 0.8rem;
+            border-radius: 8px;
+            border: 1px solid var(--border2);
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all .15s;
+            letter-spacing: 0.05em
+        }
+
+        .qf-btn.active,
+        .qf-btn:hover {
+            background: rgba(59, 130, 246, 0.12);
+            border-color: var(--accent);
+            color: var(--text)
+        }
+
+        .queue-table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        .queue-table th {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--muted);
+            padding: 0.5rem 0.7rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border2);
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap
+        }
+
+        .queue-table th:hover {
+            color: var(--text)
+        }
+
+        .queue-table td {
+            padding: 0.85rem 0.9rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            font-size: 0.82rem;
+            vertical-align: middle
+        }
+
+        .queue-table tr:last-child td {
+            border-bottom: none
+        }
+
+        .queue-table tr:hover td {
+            background: rgba(255, 255, 255, 0.025)
+        }
+
+        .isin-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--accent3)
+        }
+
+        .conf-bar-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 120px
+        }
+
+        .conf-bar {
+            height: 5px;
+            border-radius: 3px;
+            flex-shrink: 0
+        }
+
+        .conf-val {
+            font-size: 0.72rem;
+            font-weight: 700;
+            white-space: nowrap
+        }
+
+        .root-tag {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+            border: 1px solid
+        }
+
+        .rt-ca {
+            background: rgba(139, 92, 246, 0.12);
+            color: #c4b5fd;
+            border-color: rgba(139, 92, 246, 0.3)
+        }
+
+        .rt-timing {
+            background: rgba(6, 182, 212, 0.1);
+            color: #67e8f9;
+            border-color: rgba(6, 182, 212, 0.3)
+        }
+
+        .rt-pricing {
+            background: rgba(245, 158, 11, 0.12);
+            color: #fde68a;
+            border-color: rgba(245, 158, 11, 0.3)
+        }
+
+        .rt-settlement {
+            background: rgba(239, 68, 68, 0.12);
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.3)
+        }
+
+        .rt-unknown {
+            background: rgba(100, 116, 139, 0.12);
+            color: #94a3b8;
+            border-color: rgba(100, 116, 139, 0.3)
+        }
+
+        .status-pill {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            border: 1px solid
+        }
+
+        .sp-review {
+            background: rgba(245, 158, 11, 0.1);
+            color: #fbbf24;
+            border-color: rgba(245, 158, 11, 0.3)
+        }
+
+        .sp-cleared {
+            background: rgba(16, 185, 129, 0.1);
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.3)
+        }
+
+        .sp-escalated {
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+            border-color: rgba(239, 68, 68, 0.3)
+        }
+
+        .action-btn {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.25rem 0.6rem;
+            border-radius: 7px;
+            border: 1px solid var(--border2);
+            background: transparent;
+            color: var(--muted2);
+            cursor: pointer;
+            transition: all .15s;
+            letter-spacing: 0.05em
+        }
+
+        .action-btn:hover {
+            border-color: var(--accent);
+            color: var(--text);
+            background: rgba(59, 130, 246, 0.1)
+        }
+
+        /* ── CHART & STATS ── */
+        .chart-container {
+            position: relative;
+            height: 200px
+        }
+
+        .stat-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.9rem 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            border: 1px solid var(--border)
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--muted)
+        }
+
+        .stat-val {
+            font-size: 0.85rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace
+        }
+
+        .stat-item.highlight {
+            border-color: rgba(16, 185, 129, 0.35);
+            background: rgba(16, 185, 129, 0.05)
+        }
+
+        .stat-item.highlight .stat-val {
+            color: var(--green)
+        }
+
+        .stat-item.warn {
+            border-color: rgba(245, 158, 11, 0.35);
+            background: rgba(245, 158, 11, 0.05)
+        }
+
+        .stat-item.warn .stat-val {
+            color: var(--gold)
+        }
+
+        .stat-item.danger {
+            border-color: rgba(239, 68, 68, 0.35);
+            background: rgba(239, 68, 68, 0.05)
+        }
+
+        .stat-item.danger .stat-val {
+            color: var(--red)
+        }
+
+        /* ── TOOLTIP ── */
+        #hm-tooltip {
+            position: fixed;
+            background: #1e293b;
+            border: 1px solid var(--border2);
+            border-radius: 10px;
+            padding: 0.7rem 1rem;
+            font-size: 0.78rem;
+            pointer-events: none;
+            z-index: 999;
+            display: none;
+            max-width: 200px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .5)
+        }
+
+        #hm-tooltip .tt-title {
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+            color: var(--text)
+        }
+
+        #hm-tooltip .tt-item {
+            color: var(--muted);
+            line-height: 1.6
+        }
+
+        #hm-tooltip .tt-val {
+            color: var(--text);
+            font-weight: 600
+        }
+
+        /* ── SIMULATION OVERLAY ── */
+        #simOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 12, 26, 0.88);
+            backdrop-filter: blur(8px);
+            z-index: 800;
+            align-items: center;
+            justify-content: center
+        }
+
+        .sim-modal {
+            background: #0c1e35;
+            border: 1px solid rgba(99, 179, 255, 0.2);
+            border-radius: 22px;
+            padding: 2.5rem 3rem;
+            text-align: center;
+            max-width: 480px;
+            width: 92%;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6)
+        }
+
+        .sim-modal h3 {
+            font-size: 1.1rem;
+            font-weight: 800;
+            margin-bottom: 0.4rem
+        }
+
+        .sim-modal p {
+            font-size: 0.83rem;
+            color: var(--muted);
+            margin-bottom: 1.5rem;
+            line-height: 1.65
+        }
+
+        .sim-progress-track {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 0.7rem
+        }
+
+        .sim-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent3));
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.35s ease
+        }
+
+        .sim-step-label {
+            font-size: 0.74rem;
+            color: var(--muted2);
+            font-family: 'JetBrains Mono', monospace;
+            min-height: 1.2em;
+            margin-bottom: 1rem
+        }
+
+        .sim-log {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            text-align: left;
+            max-height: 150px;
+            overflow: auto
+        }
+
+        .sim-log-line {
+            font-size: 0.7rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--muted2);
+            line-height: 1.75;
+            display: flex;
+            gap: 0.6rem
+        }
+
+        .sim-log-line .ts {
+            color: var(--muted);
+            flex-shrink: 0
+        }
+
+        .sim-log-line .msg.ok {
+            color: var(--green)
+        }
+
+        .sim-log-line .msg.warn {
+            color: var(--gold)
+        }
+
+        .sim-log-line .msg.info {
+            color: var(--accent3)
+        }
+
+        /* ── MODALS (DB + INGEST) ── */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 12, 26, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 700;
+            align-items: center;
+            justify-content: center
+        }
+
+        .modal-box {
+            background: #0c1e35;
+            border: 1px solid rgba(99, 179, 255, 0.2);
+            border-radius: 20px;
+            padding: 2rem 2.2rem;
+            max-width: 500px;
+            width: 94%;
+            box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6);
+            max-height: 90vh;
+            overflow-y: auto
+        }
+
+        .modal-box h3 {
+            font-size: 1rem;
+            font-weight: 800;
+            margin-bottom: 0.2rem
+        }
+
+        .modal-sub {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-bottom: 1.6rem;
+            line-height: 1.6
+        }
+
+        .modal-box label {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--muted);
+            margin: 0.9rem 0 0.35rem
+        }
+
+        .modal-box input,
+        .modal-box select,
+        .modal-box textarea {
+            width: 100%;
+            background: rgba(59, 130, 246, 0.08);
+            border: 1px solid rgba(99, 179, 255, 0.18);
+            border-radius: 8px;
+            padding: 0.5rem 0.8rem;
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            outline: none;
+            transition: border-color .2s
+        }
+
+        .modal-box input:focus,
+        .modal-box select:focus,
+        .modal-box textarea:focus {
+            border-color: var(--accent)
+        }
+
+        .modal-box textarea {
+            resize: vertical;
+            min-height: 90px;
+            font-size: 0.72rem;
+            line-height: 1.6
+        }
+
+        .modal-box select option {
+            background: #0c1e35
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 0.7rem;
+            justify-content: flex-end;
+            margin-top: 1.4rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border)
+        }
+
+        .modal-cancel {
+            padding: 0.45rem 1.2rem;
+            border-radius: 8px;
+            border: 1px solid var(--border2);
+            background: transparent;
+            color: var(--muted2);
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: border-color .2s
+        }
+
+        .modal-cancel:hover {
+            border-color: var(--muted2)
+        }
+
+        .modal-confirm {
+            padding: 0.45rem 1.4rem;
+            border-radius: 8px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #fff;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 700;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+            transition: box-shadow .2s
+        }
+
+        .modal-confirm:hover {
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.5)
+        }
+
+        .db-status {
+            margin-top: 0.8rem;
+            padding: 0.65rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            display: none
+        }
+
+        .db-status.ok {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #34d399
+        }
+
+        .db-status.err {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #f87171
+        }
+
+        .ingest-note {
+            font-size: 0.71rem;
+            color: var(--muted);
+            margin-top: 0.7rem;
+            line-height: 1.55;
+            padding: 0.6rem 0.8rem;
+            background: rgba(245, 158, 11, 0.05);
+            border: 1px solid rgba(245, 158, 11, 0.15);
+            border-radius: 7px
+        }
+
+        .file-zone {
+            border: 2px dashed rgba(99, 179, 255, 0.18);
+            border-radius: 10px;
+            padding: 1.1rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--muted);
+            cursor: pointer;
+            transition: border-color .2s, color .2s;
+            margin-top: 0.3rem
+        }
+
+        .file-zone:hover {
+            border-color: var(--accent);
+            color: var(--text)
+        }
+
+        #ingestFileName {
+            font-size: 0.72rem;
+            color: var(--green);
+            margin-top: 0.4rem;
+            min-height: 1.1em
+        }
+
+        /* ── TOAST ── */
+        #toast {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 900;
+            background: #0f2a42;
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            border-radius: 12px;
+            padding: 0.75rem 1.2rem;
+            font-size: 0.82rem;
+            color: var(--text);
+            display: none;
+            align-items: center;
+            gap: 0.6rem;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+            animation: toastIn .25s ease
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+    </style>
+    <style>
+        nav {
+            display: none !important;
+        }
+
+        body,
+        html {
+            padding-top: 0 !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── NAVBAR ── -->
+    <nav>
+        <div class="nav-left">
+            <a href="index.html" class="nav-back">← Portfolio</a>
+            <div class="nav-divider"></div>
+            <div class="nav-logo">NAV-AI</div>
+            <div class="nav-divider"></div>
+            <div class="nav-title">NAV Controller Dashboard</div>
+        </div>
+        <div class="nav-right">
+            <div class="nav-owner">By <span>Prakush Shende</span></div>
+            <div class="nav-status"><span class="status-dot"></span>Live — EOD Run Complete</div>
+            <select class="nav-fund-selector" id="fundSelector" onchange="updateDashboard()">
+                <option value="all">All Funds</option>
+                <option value="hf1">Apex Alpha Fund</option>
+                <option value="hf2">Meridian Global Macro</option>
+                <option value="hf3">Titan Fixed Income</option>
+            </select>
+            <div class="nav-date" id="navDate"></div>
+        </div>
+    </nav>
+
+    <!-- ── SIMULATION BAR ── -->
+    <div class="sim-bar">
+        <div class="sim-label">⚡ EOD Engine <span class="sim-badge">Live Mode</span></div>
+        <button class="sim-btn sim-btn-demo" id="btnRunSim" onclick="runSimulation()">⚡ Run EOD Simulation</button>
+        <button class="sim-btn sim-btn-db" onclick="openModal('dbModal')">🔌 DB Connection</button>
+        <button class="sim-btn sim-btn-ingest" onclick="openModal('ingestModal')">📥 Manual Ingestion</button>
+        <div class="sim-spacer"></div>
+        <button class="sim-btn sim-btn-reset" onclick="resetDashboard()">↺ Reset</button>
+        <span class="sim-note">Run end-of-day reconciliation to refresh dashboard data</span>
+    </div>
+
+    <!-- ── SIMULATION OVERLAY ── -->
+    <div id="simOverlay">
+        <div class="sim-modal">
+            <h3>🤖 AI EOD Reconciliation Run</h3>
+            <p>Ingesting EOD feeds and running ML exception triage engine across all funds…</p>
+            <div class="sim-progress-track">
+                <div class="sim-progress-fill" id="simBar"></div>
+            </div>
+            <div class="sim-step-label" id="simStep">Initialising…</div>
+            <div class="sim-log" id="simLog"></div>
+        </div>
+    </div>
+
+    <!-- ── DB MODAL ── -->
+    <div class="modal-backdrop" id="dbModal" onclick="closeModal('dbModal')">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <h3>🔌 Database Connection</h3>
+            <div class="modal-sub">Configure connection to the NAV-AI back-end database. Demo only — no real connection
+                is made.</div>
+            <label>Database Type</label>
+            <select>
+                <option>PostgreSQL</option>
+                <option>Microsoft SQL Server</option>
+                <option>Oracle DB</option>
+                <option>MySQL / MariaDB</option>
+            </select>
+            <label>Host / Server</label>
+            <input type="text" value="nav-ai-db.internal.fund.corp" placeholder="hostname or IP" />
+            <label>Port</label>
+            <input type="text" value="5432" placeholder="5432" />
+            <label>Database Name</label>
+            <input type="text" value="nav_recon_engine" />
+            <label>Username</label>
+            <input type="text" value="nav_app_user" />
+            <label>Password</label>
+            <input type="password" value="••••••••••" />
+            <div class="db-status" id="dbStatus"></div>
+            <div class="modal-footer">
+                <button class="modal-cancel" onclick="closeModal('dbModal')">Cancel</button>
+                <button class="modal-confirm" onclick="testDbConn()">Test &amp; Connect</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── INGESTION MODAL ── -->
+    <div class="modal-backdrop" id="ingestModal" onclick="closeModal('ingestModal')">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <h3>📥 Manual Data Ingestion</h3>
+            <div class="modal-sub">Upload or paste raw feed data to inject into the simulation engine. Supported: SWIFT
+                MT940/MT535 CSV, Bloomberg Pricing CSV, Corp Action CSV.</div>
+            <label>Data Source Type</label>
+            <select id="ingestType">
+                <option>SWIFT MT940 — Cash Statement</option>
+                <option>SWIFT MT535 — Position Statement</option>
+                <option>Bloomberg Pricing CSV</option>
+                <option>Reuters Pricing CSV</option>
+                <option>Corporate Action Feed (DTCC)</option>
+                <option>Internal OMS Ledger Export</option>
+            </select>
+            <label>Upload File</label>
+            <div class="file-zone" onclick="document.getElementById('ingestFile').click()">
+                📂 Click to upload or drag &amp; drop a CSV / MT file
+                <input type="file" id="ingestFile" style="display:none" accept=".csv,.txt,.msg"
+                    onchange="handleFile(this)" />
+            </div>
+            <div id="ingestFileName"></div>
+            <label>— or Paste Raw Data —</label>
+            <textarea id="ingestRaw"
+                placeholder="Paste MT940/MT535 message or CSV rows here…&#10;&#10;Example header: isin,trade_date,custodian_qty,custodian_price,currency"></textarea>
+            <div class="ingest-note">⚠️ Simulation mode only — data will be processed and reflected in the AI queue
+                without persisting to any real database.</div>
+            <div class="modal-footer">
+                <button class="modal-cancel" onclick="closeModal('ingestModal')">Cancel</button>
+                <button class="modal-confirm" onclick="processIngest()">Ingest &amp; Run AI Triage</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── TOAST ── -->
+    <div id="toast"><span id="toastIcon"></span><span id="toastText"></span></div>
+
+    <!-- ── DASHBOARD LAYOUT ── -->
+    <div class="layout">
+        <div class="row row-kpis" id="kpiRow"></div>
+        <div class="row row-mid">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Break Severity Heatmap</div>
+                        <div style="font-size:0.72rem;color:var(--muted);margin-top:0.2rem">NAV Impact ($) by Asset
+                            Class × Severity</div>
+                    </div>
+                    <span class="card-badge badge-live">LIVE</span>
+                </div>
+                <div class="heatmap-grid" id="heatmapGrid"></div>
+            </div>
+            <div class="card" style="overflow:auto">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">AI Confidence Queue</div>
+                        <div style="font-size:0.72rem;color:var(--muted);margin-top:0.2rem">Items requiring human
+                            review, sorted by priority</div>
+                    </div>
+                    <span class="card-badge badge-ai">AI SCORED</span>
+                </div>
+                <div class="queue-filters">
+                    <button class="qf-btn active" onclick="filterQueue('all',this)">All</button>
+                    <button class="qf-btn" onclick="filterQueue('CORP_ACTION',this)">Corp Action</button>
+                    <button class="qf-btn" onclick="filterQueue('PRICING',this)">Pricing</button>
+                    <button class="qf-btn" onclick="filterQueue('TIMING',this)">Timing</button>
+                    <button class="qf-btn" onclick="filterQueue('SETTLEMENT',this)">Settlement</button>
+                </div>
+                <div style="overflow-x:auto">
+                    <table class="queue-table" id="queueTable">
+                        <thead>
+                            <tr>
+                                <th onclick="sortQueue('isin')">ISIN ↕</th>
+                                <th onclick="sortQueue('confidence')">AI Conf. ↕</th>
+                                <th>Root Cause</th>
+                                <th onclick="sortQueue('navImpact')">NAV $ ↕</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="queueBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="row row-bottom">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Manual Touchpoint Reduction — 30 Day Trend</div>
+                        <div style="font-size:0.72rem;color:var(--muted);margin-top:0.2rem">Manual investigations per
+                            day vs. AI auto-clears (last 30 days)</div>
+                    </div>
+                    <span class="card-badge badge-info">30 DAYS</span>
+                </div>
+                <div class="chart-container"><canvas id="trendChart"></canvas></div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Today's Summary</div>
+                    <span class="card-badge badge-live">EOD</span>
+                </div>
+                <div class="stat-row" id="statRow"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOOLTIP -->
+    <div id="hm-tooltip">
+        <div class="tt-title" id="tt-title"></div>
+        <div id="tt-body"></div>
+    </div>
+
+    <script>
+        // ════════════════════════════════════════════════════════════════════
+        // SIMULATION ENGINE
+        // ════════════════════════════════════════════════════════════════════
+        let simRunning = false;
+        function runSimulation() {
+            if (simRunning) return;
+            simRunning = true;
+            const SIM_STEPS = genSimSteps();   // fresh numbers every run
+            const btn = document.getElementById('btnRunSim');
+            btn.disabled = true;
+            document.getElementById('simLog').innerHTML = '';
+            document.getElementById('simBar').style.width = '0%';
+            document.getElementById('simStep').textContent = 'Initialising…';
+            document.getElementById('simOverlay').style.display = 'flex';
+            let i = 0;
+            function step() {
+                if (i >= SIM_STEPS.length) {
+                    // Regenerate all data BEFORE updating the dashboard
+                    genFunds(); genHeatmap(); genQueue();
+                    setTimeout(() => {
+                        document.getElementById('simOverlay').style.display = 'none';
+                        simRunning = false; btn.disabled = false;
+                        showToast('✅', 'EOD simulation complete — Dashboard updated!');
+                        document.getElementById('fundSelector').value = 'all';
+                        updateDashboard(); renderHeatmap(); applyQueueFilter(); renderTrendChart();
+                    }, 700); return;
+                }
+                const s = SIM_STEPS[i];
+                document.getElementById('simStep').textContent = s.label;
+                document.getElementById('simBar').style.width = s.pct + '%';
+                const ts = new Date().toTimeString().slice(0, 8);
+                const d = document.createElement('div'); d.className = 'sim-log-line';
+                d.innerHTML = `<span class="ts">${ts}</span><span class="msg ${s.type}">${s.msg}</span>`;
+                document.getElementById('simLog').appendChild(d);
+                document.getElementById('simLog').scrollTop = 9999;
+                i++; setTimeout(step, 460 + Math.random() * 260);
+            }
+            step();
+        }
+        function resetDashboard() {
+            document.getElementById('fundSelector').value = 'all';
+            updateDashboard(); applyQueueFilter(); renderTrendChart();
+            showToast('↺', 'Dashboard reset to default state');
+        }
+
+        // ── MODALS ──
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function testDbConn() {
+            const s = document.getElementById('dbStatus'); s.style.display = 'block'; s.className = 'db-status'; s.textContent = '⏳ Testing connection…';
+            setTimeout(() => { s.className = 'db-status ok'; s.textContent = '✅ Connection successful — nav_recon_engine (PostgreSQL 15.2) · Read-only'; showToast('🔌', 'DB connection verified'); }, 1100);
+        }
+        function handleFile(input) {
+            if (input.files && input.files.length) document.getElementById('ingestFileName').textContent = '📎 ' + input.files[0].name + ' (' + Math.round(input.files[0].size / 1024) + ' KB)';
+        }
+        function processIngest() {
+            const t = document.getElementById('ingestType').value;
+            const r = document.getElementById('ingestRaw').value;
+            const f = document.getElementById('ingestFile').files[0];
+            if (!r.trim() && !f) { showToast('⚠️', 'Please upload a file or paste data first'); return; }
+            closeModal('ingestModal');
+            showToast('📥', `Ingesting ${t} — AI triage queued…`);
+            setTimeout(() => showToast('✅', `${t} ingested — 12 new exceptions scored`), 2200);
+        }
+
+        // ── TOAST ──
+        function showToast(icon, msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastIcon').textContent = icon + ' ';
+            document.getElementById('toastText').textContent = msg;
+            t.style.display = 'flex';
+            clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', 3500);
+        }
+
+        // ════════════════════════════════════════════════════════════════════
+        // DYNAMIC DATA GENERATORS — fresh data on every simulation run
+        // ════════════════════════════════════════════════════════════════════
+
+        const rnd = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+        const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+        const fmtK = v => v >= 1000000 ? '$' + (v / 1000000).toFixed(1) + 'M' : v >= 1000 ? '$' + Math.round(v / 1000) + 'k' : '$' + v;
+
+        // ── Fund KPI generator ──────────────────────────────────────────────
+        let FUNDS = {};
+        function genFunds() {
+            const totalAll = rnd(460, 610);
+            const acAll = rnd(Math.floor(totalAll * 0.52), Math.floor(totalAll * 0.62));
+            const revAll = totalAll - acAll - rnd(30, 60);
+            const genuineAll = totalAll - acAll - revAll;
+            const aums = [rnd(800, 1100), rnd(750, 1050), rnd(500, 750)];
+            const aumAll = aums.reduce((a, b) => a + b, 0);
+            FUNDS = {
+                all: {
+                    name: 'All Funds', total: totalAll, autoCleared: acAll, genuine: genuineAll, review: revAll,
+                    nav: aumAll >= 1000 ? '$' + (aumAll / 1000).toFixed(1) + 'B' : '$' + aumAll + 'M',
+                    accuracy: (rnd(920, 968) / 10).toFixed(1) + '%'
+                },
+                hf1: (() => { const t = rnd(150, 230); const ac = rnd(Math.floor(t * .5), Math.floor(t * .65)); return { name: 'Apex Alpha Fund', total: t, autoCleared: ac, genuine: rnd(10, 25), review: t - ac - rnd(10, 25), nav: '$' + aums[0] + 'M', accuracy: (rnd(930, 975) / 10).toFixed(1) + '%' }; })(),
+                hf2: (() => { const t = rnd(140, 220); const ac = rnd(Math.floor(t * .5), Math.floor(t * .62)); return { name: 'Meridian Global Macro', total: t, autoCleared: ac, genuine: rnd(10, 22), review: t - ac - rnd(10, 22), nav: '$' + aums[1] + 'M', accuracy: (rnd(900, 960) / 10).toFixed(1) + '%' }; })(),
+                hf3: (() => { const t = rnd(110, 180); const ac = rnd(Math.floor(t * .48), Math.floor(t * .60)); return { name: 'Titan Fixed Income', total: t, autoCleared: ac, genuine: rnd(8, 18), review: t - ac - rnd(8, 18), nav: '$' + aums[2] + 'M', accuracy: (rnd(910, 955) / 10).toFixed(1) + '%' }; })(),
+            };
+        }
+
+        // ── Heatmap generator ───────────────────────────────────────────────
+        let HEATMAP_DATA = {};
+        const HM_ROWS = ['Equities', 'Fixed Income', 'Derivatives', 'FX / Currency', 'Cash / MMF'];
+        const HM_SKALP = [0.9, 1.8, 4.2, 1.8, 0.5]; // relative severity weight per asset class
+        function genHeatmap() {
+            HEATMAP_DATA = {};
+            HM_ROWS.forEach((row, ri) => {
+                const cells = [];
+                const scale = HM_SKALP[ri];
+                for (let ci = 0; ci < 5; ci++) {
+                    const prob = [0.95, 0.78, 0.60, 0.35, 0.15][ci] * (ri < 3 ? 1 : 0.55);
+                    if (Math.random() > prob) { cells.push({ v: '—', n: 0, s: 0 }); continue; }
+                    const n = rnd(1, [40, 25, 12, 5, 2][ci]);
+                    const baseVal = [800, 9000, 35000, 120000, 450000][ci] * scale;
+                    const v = Math.round(baseVal * (0.7 + Math.random() * 0.6));
+                    const sev = Math.min(ci, 4);
+                    cells.push({ v: fmtK(v), n, s: sev });
+                }
+                HEATMAP_DATA[row] = cells;
+            });
+        }
+
+        // ── Queue generator ─────────────────────────────────────────────────
+        const SECURITIES = [
+            { isin: 'US0378331005', sec: 'Apple Inc.' }, { isin: 'US5949181045', sec: 'Microsoft' },
+            { isin: 'GB0002634946', sec: 'Shell PLC' }, { isin: 'DE0007164600', sec: 'SAP SE' },
+            { isin: 'JP3633400001', sec: 'Sony Group' }, { isin: 'FR0000131104', sec: 'BNP Paribas' },
+            { isin: 'US4592001014', sec: 'IBM Corp' }, { isin: 'CH0012221716', sec: 'ABB Ltd' },
+            { isin: 'US88160R1014', sec: 'Tesla Inc.' }, { isin: 'NL0000235190', sec: 'Airbus SE' },
+            { isin: 'KR7005930003', sec: 'Samsung Elec.' }, { isin: 'GB00B03MLX29', sec: 'Royal Dutch' },
+            { isin: 'US46625H1005', sec: 'JPMorgan Chase' }, { isin: 'DE0005140008', sec: 'Deutsche Bank' },
+            { isin: 'SE0000108656', sec: 'Ericsson AB' }, { isin: 'US38141G1040', sec: 'Goldman Sachs' },
+            { isin: 'US7134481081', sec: 'PepsiCo Inc.' }, { isin: 'AU000000BHP4', sec: 'BHP Group' },
+            { isin: 'US2546871060', sec: 'Walt Disney Co.' }, { isin: 'HK0000069689', sec: 'AIA Group' },
+            { isin: 'CH0012255151', sec: 'Novartis AG' }, { isin: 'US9311421039', sec: 'Walmart Inc.' },
+            { isin: 'IT0003132476', sec: 'UniCredit SpA' }, { isin: 'US17275R1023', sec: 'Cisco Systems' },
+        ];
+        const BREAK_TEMPLATES = {
+            CORP_ACTION: () => pick(['Price +' + rnd(2, 12) + '.' + rnd(0, 9) + '% (Div Adj)', 'Price +' + rnd(3, 8) + '% (' + rnd(2, 5) + ':1 Split)', 'Qty Δ +' + rnd(50, 500) + ' (Rights)', 'Div Reinvest Δ $' + rnd(10, 200) + 'k']),
+            PRICING: () => pick(['Price ' + (Math.random() < 0.5 ? '+' : '-') + rnd(1, 8) + '.' + rnd(0, 9) + '%', 'Bloomberg vs Reuters gap $' + (rnd(5, 80) / 10).toFixed(2), 'Stale price flag — ' + rnd(1, 4) + 'd old', 'FX conversion drift ' + (rnd(5, 45) / 100).toFixed(2) + '%']),
+            TIMING: () => pick(['T+1 Pending Settlement', 'T+2 Settle Lag', 'T+0 Cut-off miss', 'Intraday book Δ pending', 'CSD receipt T+' + rnd(1, 3)]),
+            SETTLEMENT: () => pick(['Qty Δ ' + (Math.random() < 0.5 ? '+' : '-') + rnd(50, 1000), 'Failed DvP — ' + rnd(1, 3) + ' day', 'Custodian mismatch $' + rnd(10, 500) + 'k', 'Partial settle ' + rnd(20, 90) + '%']),
+            UNKNOWN: () => pick(['Unclassified Δ', 'Recon engine flag', 'Multi-source conflict', 'Manual investigation req.']),
+        };
+        const ROOT_CAUSES = ['CORP_ACTION', 'PRICING', 'TIMING', 'SETTLEMENT', 'UNKNOWN'];
+        const STATUSES = ['REVIEW', 'REVIEW', 'REVIEW', 'ESCALATED', 'ESCALATED'];
+
+        let QUEUE_DATA = [];
+        function genQueue() {
+            const count = rnd(8, 14);
+            const pool = [...SECURITIES].sort(() => Math.random() - 0.5).slice(0, count);
+            QUEUE_DATA = pool.map(s => {
+                const rc = pick(ROOT_CAUSES);
+                const conf = rnd(42, 92);
+                const status = conf >= 80 ? 'REVIEW' : conf >= 60 ? pick(STATUSES) : 'ESCALATED';
+                const navImpact = rnd(15, 750) * 1000;
+                return { isin: s.isin, sec: s.sec, confidence: conf, rootCause: rc, navImpact, status, break: BREAK_TEMPLATES[rc]() };
+            });
+        }
+
+        // ── SIM STEPS — vary counts each run ──────────────────────────────
+        function genSimSteps() {
+            const cashTx = rnd(10000, 15000).toLocaleString();
+            const posTx = rnd(7000, 10000).toLocaleString();
+            const prices = rnd(3800, 4500).toLocaleString();
+            const caEvts = rnd(8, 22);
+            const total = rnd(460, 610);
+            const ac = rnd(Math.floor(total * .52), Math.floor(total * .62));
+            const rev = total - ac;
+            const ms = rnd(70, 130);
+            const hh = rnd(17, 19), mm = rnd(10, 59);
+            return [
+                { label: '📡 Connecting to custodian SFTP server…', msg: 'Connected — SWIFT MT940 receipt confirmed', type: 'ok', pct: 8 },
+                { label: '📥 Ingesting MT940 cash statements…', msg: `3 files received — ${cashTx} cash transactions`, type: 'info', pct: 18 },
+                { label: '📥 Ingesting MT535 position statements…', msg: `3 files received — ${posTx} position records`, type: 'info', pct: 28 },
+                { label: '📈 Pulling Bloomberg EOD pricing feed…', msg: `Bloomberg SFTP OK — ${prices} prices loaded`, type: 'ok', pct: 36 },
+                { label: '📰 Fetching corporate action events…', msg: `DTCC feed received — ${caEvts} CA events today`, type: 'warn', pct: 44 },
+                { label: '⚙️ Running feature engineering pipeline…', msg: `12 features computed for ${total} exception records`, type: 'info', pct: 54 },
+                { label: '🤖 Running ML classification model v2.3.1…', msg: `XGBoost inference complete — ${ms}ms avg/batch`, type: 'ok', pct: 66 },
+                { label: '📊 Computing confidence scores…', msg: `${ac} items scored ≥90% — eligible auto-clear`, type: 'ok', pct: 76 },
+                { label: '✅ Applying auto-clear decisions…', msg: `${ac} items auto-cleared, written to audit log`, type: 'ok', pct: 85 },
+                { label: '📋 Building AI confidence queue…', msg: `${rev} items routed to human review queue`, type: 'warn', pct: 92 },
+                { label: '🏁 NAV strike estimation computed…', msg: `Estimated NAV strike: ${hh}:${String(mm).padStart(2, '0')} UTC — ✓ on-time`, type: 'ok', pct: 100 },
+            ];
+        }
+
+        function genTrendData() {
+            const labels = [], manual = [], autoClear = [];
+            const now = new Date(2026, 1, 21);
+            for (let i = 29; i >= 0; i--) {
+                const d = new Date(now); d.setDate(d.getDate() - i);
+                labels.push(d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }));
+                const base = 420 - i * 4 + (Math.random() - .5) * 25;
+                const ac = 60 + i * 7 + (Math.random() - .5) * 15;
+                manual.push(Math.max(Math.round(base - ac), 80));
+                autoClear.push(Math.min(Math.round(ac), 320));
+            }
+            return { labels, manual, autoClear };
+        }
+
+        // ── KPIs ──
+        function renderKPIs(fund) {
+            const f = FUNDS[fund]; const pct = Math.round(f.autoCleared / f.total * 100);
+            document.getElementById('kpiRow').innerHTML = `
+    <div class="card"><div class="card-header"><div class="card-title">Total Exceptions</div></div>
+      <div class="kpi-val" style="color:var(--muted2)">${f.total}</div>
+      <div class="kpi-label">Today's break report</div>
+      <div class="kpi-trend trend-neutral">↔ Baseline</div></div>
+    <div class="card"><div class="card-header"><div class="card-title">AI Auto-Cleared</div></div>
+      <div class="kpi-val" style="color:var(--green)">${f.autoCleared}</div>
+      <div class="kpi-label">No human touch required</div>
+      <div class="kpi-trend trend-up">▲ ${pct}% auto-clear rate</div></div>
+    <div class="card"><div class="card-header"><div class="card-title">Pending Review</div></div>
+      <div class="kpi-val" style="color:var(--gold)">${f.review}</div>
+      <div class="kpi-label">In AI confidence queue</div>
+      <div class="kpi-trend trend-up">▼ −40% vs last month</div></div>
+    <div class="card"><div class="card-header"><div class="card-title">AI Accuracy</div></div>
+      <div class="kpi-val" style="color:var(--accent3)">${f.accuracy}</div>
+      <div class="kpi-label">Classification precision (30d)</div>
+      <div class="kpi-trend trend-up">▲ Target: ≥ 95%</div></div>`;
+        }
+
+        // ── HEATMAP ──
+        const SEV_COLS = ['<$5k', '$5-25k', '$25-100k', '$100-500k', '>$500k'];
+        const SEV_NAMES = ['Low', 'Medium', 'High', 'Critical', 'Catastrophic'];
+        function renderHeatmap() {
+            const g = document.getElementById('heatmapGrid'); g.innerHTML = '';
+            g.innerHTML += `<div></div>`;
+            SEV_COLS.forEach((c, i) => g.innerHTML += `<div class="hm-col-label" title="${SEV_NAMES[i]}">${c}</div>`);
+            Object.entries(HEATMAP_DATA).forEach(([rowLabel, cells]) => {
+                g.innerHTML += `<div class="hm-row-label">${rowLabel}</div>`;
+                cells.forEach((cell, ci) => {
+                    if (cell.n === 0) { g.innerHTML += `<div class="hm-cell sev0" style="opacity:0.2"><span class="hm-val">—</span></div>`; }
+                    else { g.innerHTML += `<div class="hm-cell sev${cell.s}" onmouseenter="showTip(event,'${rowLabel}','${SEV_NAMES[ci]}','${cell.v}',${cell.n})" onmouseleave="hideTip()"><span class="hm-val">${cell.v}</span><span class="hm-count">${cell.n} breaks</span></div>`; }
+                });
+            });
+        }
+        function showTip(e, asset, sev, val, n) {
+            const t = document.getElementById('hm-tooltip');
+            document.getElementById('tt-title').textContent = `${asset} — ${sev}`;
+            document.getElementById('tt-body').innerHTML = `<div class="tt-item">NAV Impact: <span class="tt-val">${val}</span></div><div class="tt-item">Breaks: <span class="tt-val">${n}</span></div>`;
+            t.style.display = 'block'; t.style.left = (e.clientX + 12) + 'px'; t.style.top = (e.clientY + 12) + 'px';
+        }
+        function hideTip() { document.getElementById('hm-tooltip').style.display = 'none'; }
+
+        // ── QUEUE ──
+        const RC_CSS = { CORP_ACTION: 'rt-ca', PRICING: 'rt-pricing', TIMING: 'rt-timing', SETTLEMENT: 'rt-settlement', UNKNOWN: 'rt-unknown' };
+        const RC_LBL = { CORP_ACTION: 'Corp Action', PRICING: 'Pricing', TIMING: 'Timing Diff', SETTLEMENT: 'Settlement Fail', UNKNOWN: 'Unknown' };
+        const ST_CSS = { REVIEW: 'sp-review', CLEARED: 'sp-cleared', ESCALATED: 'sp-escalated' };
+        let qSortKey = 'navImpact', qDir = -1, qFilter = 'all';
+        function renderQueue(data) {
+            document.getElementById('queueBody').innerHTML = data.map(r => {
+                const bw = Math.round(r.confidence * 1.1);
+                const bc = r.confidence >= 80 ? 'var(--green)' : r.confidence >= 65 ? 'var(--gold)' : 'var(--red)';
+                return `<tr>
+      <td><div class="isin-code">${r.isin.slice(0, 4)}···${r.isin.slice(-4)}</div><div style="font-size:.7rem;color:var(--muted);margin-top:2px">${r.sec}</div></td>
+      <td><div class="conf-bar-wrap"><div class="conf-bar" style="width:${bw}px;background:${bc}"></div><span class="conf-val" style="color:${bc}">${r.confidence}%</span></div><div style="font-size:.65rem;color:var(--muted);margin-top:2px">${r.break}</div></td>
+      <td><span class="root-tag ${RC_CSS[r.rootCause]}">${RC_LBL[r.rootCause]}</span></td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:.75rem;color:${r.navImpact > 100000 ? 'var(--red)' : 'var(--gold)'}">$${(r.navImpact / 1000).toFixed(0)}k</td>
+      <td><span class="status-pill ${ST_CSS[r.status]}">${r.status}</span></td>
+      <td><button class="action-btn" onclick="showToast('🔍','Opening break detail for ${r.isin}…')">Review</button></td></tr>`;
+            }).join('');
+        }
+        function filterQueue(cat, btn) {
+            qFilter = cat;
+            document.querySelectorAll('.qf-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            applyQueueFilter();
+        }
+        function sortQueue(key) { if (qSortKey === key) qDir *= -1; else { qSortKey = key; qDir = -1; } applyQueueFilter(); }
+        function applyQueueFilter() {
+            let d = [...QUEUE_DATA];
+            if (qFilter !== 'all') d = d.filter(r => r.rootCause === qFilter);
+            d.sort((a, b) => (a[qSortKey] > b[qSortKey] ? 1 : -1) * qDir);
+            renderQueue(d);
+        }
+
+        // ── TREND CHART ──
+        let chartInst = null;
+        function renderTrendChart() {
+            if (chartInst) chartInst.destroy();
+            const td = genTrendData();
+            chartInst = new Chart(document.getElementById('trendChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: td.labels, datasets: [
+                        { label: 'Manual Investigations', data: td.manual, borderColor: '#f97316', backgroundColor: 'rgba(249,115,22,.07)', borderWidth: 2, pointRadius: 0, tension: 0.4, fill: true },
+                        { label: 'AI Auto-Cleared', data: td.autoClear, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,.07)', borderWidth: 2, pointRadius: 0, tension: 0.4, fill: true },
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } }, tooltip: { backgroundColor: '#1e293b', titleColor: '#e2e8f0', bodyColor: '#94a3b8', borderColor: 'rgba(99,179,255,.2)', borderWidth: 1 } }, scales: { x: { ticks: { color: '#64748b', font: { size: 10 }, maxTicksLimit: 8 }, grid: { color: 'rgba(255,255,255,.04)' } }, y: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,.04)' } } } }
+            });
+        }
+
+        // ── STATS ──
+        function renderStats(fund) {
+            const f = FUNDS[fund]; const pct = Math.round(f.autoCleared / f.total * 100);
+            document.getElementById('statRow').innerHTML = `
+    <div class="stat-item highlight"><span class="stat-label">AI Auto-Clear Rate</span><span class="stat-val">${pct}%</span></div>
+    <div class="stat-item highlight"><span class="stat-label">NAV Cycle Time</span><span class="stat-val">~2.1 hrs</span></div>
+    <div class="stat-item warn"><span class="stat-label">Items Escalated</span><span class="stat-val">${f.genuine}</span></div>
+    <div class="stat-item"><span class="stat-label">Fund AUM</span><span class="stat-val">${f.nav}</span></div>
+    <div class="stat-item"><span class="stat-label">Model Precision (30d)</span><span class="stat-val">${f.accuracy}</span></div>`;
+        }
+
+        // ── MAIN UPDATE ──
+        function updateDashboard() {
+            const fund = document.getElementById('fundSelector').value;
+            renderKPIs(fund); renderStats(fund);
+        }
+
+        // ── INIT ── generate data once on load
+        genFunds(); genHeatmap(); genQueue();
+        const now = new Date();
+        document.getElementById('navDate').textContent = now.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }) + ' — EOD';
+        updateDashboard();
+        renderHeatmap();
+        applyQueueFilter();
+        renderTrendChart();
+    </script>
+
+    <footer
+        style="position:relative;z-index:1;text-align:center;padding:2rem 2rem;color:var(--muted);font-size:0.78rem;border-top:1px solid var(--border2)">
+        <div style="margin-bottom:0.3rem">Phase 04 — NAV Controller Dashboard &nbsp;·&nbsp; NAV-AI Reconciliation Engine
+        </div>
+        <div>Developed by <span style="color:var(--accent3)">Prakush Shende</span> &nbsp;·&nbsp; <span
+                style="color:var(--gold)">NAV-AI Engine</span> &nbsp;·&nbsp; Reconciliation Platform</div>
+    </footer>
+</body>
+
+</html>

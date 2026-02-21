@@ -1,0 +1,916 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head><base target="_blank">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Phase 3 — Data Strategy & SQL | NAV-AI Engine</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --bg: #071628;
+            --bg2: #0c1f36;
+            --surface: #102035;
+            --surface2: #0d1e30;
+            --border: rgba(99, 179, 255, 0.12);
+            --accent: #06b6d4;
+            --accent2: #3b82f6;
+            --accent3: #8b5cf6;
+            --gold: #f59e0b;
+            --green: #10b981;
+            --red: #ef4444;
+            --text: #e2e8f0;
+            --muted: #64748b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(6, 182, 212, 0.18) 0%, transparent 60%), radial-gradient(ellipse 50% 40% at 20% 80%, rgba(59, 130, 246, 0.10) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 3rem;
+            background: rgba(5, 9, 18, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border)
+        }
+
+        .nav-brand {
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: var(--accent);
+            text-transform: uppercase;
+            text-decoration: none
+        }
+
+        .nav-pill {
+            font-size: 0.75rem;
+            color: var(--muted);
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            padding: 0.3rem 0.8rem;
+            border-radius: 999px
+        }
+
+        .page-wrap {
+            position: relative;
+            z-index: 1;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 7rem 2rem 5rem
+        }
+
+        .doc-header {
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .doc-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid rgba(6, 182, 212, 0.25);
+            border-radius: 999px;
+            padding: 0.3rem 0.9rem;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-bottom: 1.5rem
+        }
+
+        .doc-header h1 {
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 0.8rem
+        }
+
+        .doc-header h1 span {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .doc-header p {
+            color: var(--muted);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            max-width: 680px
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem
+        }
+
+        .sec-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0
+        }
+
+        .prd-section {
+            margin-bottom: 3.5rem
+        }
+
+        /* Data sources table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            background: var(--surface);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border)
+        }
+
+        .data-table th {
+            text-align: left;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: 0.9rem 1.2rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid var(--border)
+        }
+
+        .data-table td {
+            padding: 1rem 1.2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            font-size: 0.87rem;
+            vertical-align: top
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none
+        }
+
+        .data-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02)
+        }
+
+        .src-badge {
+            display: inline-block;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            white-space: nowrap
+        }
+
+        .src-swift {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3)
+        }
+
+        .src-mkt {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3)
+        }
+
+        .src-int {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3)
+        }
+
+        .src-ca {
+            background: rgba(139, 92, 246, 0.15);
+            color: #a78bfa;
+            border: 1px solid rgba(139, 92, 246, 0.3)
+        }
+
+        .src-name {
+            font-weight: 600;
+            color: var(--text)
+        }
+
+        .src-freq {
+            font-size: 0.75rem;
+            color: var(--muted)
+        }
+
+        /* Feature table */
+        .feat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 0.8rem;
+            margin-top: 1rem
+        }
+
+        .feat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.1rem 1.3rem;
+            display: flex;
+            gap: 0.8rem;
+            align-items: flex-start;
+            transition: border-color 0.2s
+        }
+
+        .feat-card:hover {
+            border-color: var(--accent)
+        }
+
+        .feat-icon {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            margin-top: 2px
+        }
+
+        .feat-name {
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem
+        }
+
+        .feat-desc {
+            font-size: 0.78rem;
+            color: var(--muted);
+            line-height: 1.5
+        }
+
+        .feat-type {
+            margin-top: 0.5rem;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.15rem 0.5rem;
+            border-radius: 5px;
+            display: inline-block;
+            border: 1px solid;
+            letter-spacing: 0.07em;
+            text-transform: uppercase
+        }
+
+        .ft-cat {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--accent);
+            border-color: rgba(6, 182, 212, 0.3)
+        }
+
+        .ft-num {
+            background: rgba(59, 130, 246, 0.1);
+            color: #60a5fa;
+            border-color: rgba(59, 130, 246, 0.3)
+        }
+
+        .ft-bin {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--green);
+            border-color: rgba(16, 185, 129, 0.3)
+        }
+
+        .ft-eng {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--gold);
+            border-color: rgba(245, 158, 11, 0.3)
+        }
+
+        /* SQL block */
+        .sql-wrap {
+            margin-top: 1rem;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border)
+        }
+
+        .sql-header {
+            background: #1e2737;
+            padding: 0.8rem 1.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .sql-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--muted)
+        }
+
+        .sql-lang {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.2rem 0.6rem;
+            border-radius: 5px;
+            background: rgba(6, 182, 212, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            letter-spacing: 0.08em;
+            text-transform: uppercase
+        }
+
+        .sql-wrap pre {
+            margin: 0 !important;
+            border-radius: 0 !important;
+            font-size: 0.82rem !important;
+            line-height: 1.7 !important;
+            max-height: 520px;
+            overflow: auto
+        }
+
+        /* Schema */
+        .schema-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem
+        }
+
+        .schema-table {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden
+        }
+
+        .schema-table-header {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 0.8rem 1.1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem
+        }
+
+        .schema-table-name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--accent)
+        }
+
+        .schema-table .col {
+            padding: 0.6rem 1.1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem
+        }
+
+        .schema-table .col:last-child {
+            border-bottom: none
+        }
+
+        .col-name {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text)
+        }
+
+        .col-type {
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: var(--muted)
+        }
+
+        .col-pk {
+            color: var(--gold) !important
+        }
+
+        .col-fk {
+            color: var(--accent3) !important
+        }
+    </style>
+<style>nav { display: none !important; } body, html { padding-top: 0 !important; }</style></head>
+
+<body>
+    <nav>
+        <a href="index.html" class="nav-brand">← NAV-AI Engine</a>
+        <div style="display:flex;align-items:center;gap:1rem">
+            <span style="font-size:0.76rem;font-weight:600;color:#94a3b8;white-space:nowrap">Developed by <strong
+                    style="color:#e2e8f0;font-weight:700">Prakush Shende</strong> &nbsp;·&nbsp; <span
+                    style="color:#f59e0b">Demo Version</span></span>
+            <span class="nav-pill">Phase 03 · Data &amp; SQL</span>
+        </div>
+    </nav>
+
+    <div class="page-wrap">
+        <div class="doc-header">
+            <div class="doc-badge">🗄️ Data Strategy &amp; Technical Requirements</div>
+            <h1>Data Architecture &amp; <span>SQL Training Query</span></h1>
+            <p>Defining the data sources, feature engineering pipeline, database schema, and the SQL query used to
+                extract labelled training data for the ML exception classification model.</p>
+        </div>
+
+        <!-- SECTION 1: DATA SOURCES -->
+        <div class="prd-section">
+            <h2><span class="sec-icon" style="background:rgba(59,130,246,0.1)">📡</span> 1. Data Sources</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Source</th>
+                        <th>Format / Protocol</th>
+                        <th>Content</th>
+                        <th>Frequency</th>
+                        <th>Owner</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="src-name">Custodian Cash Statement</span></td>
+                        <td><span class="src-badge src-swift">SWIFT MT940</span></td>
+                        <td>End-of-day cash balances per account, debit/credit transactions</td>
+                        <td><span class="src-freq">Daily EOD (T+0)</span></td>
+                        <td>Custodian Bank</td>
+                    </tr>
+                    <tr>
+                        <td><span class="src-name">Custodian Position Statement</span></td>
+                        <td><span class="src-badge src-swift">SWIFT MT535</span></td>
+                        <td>Security-level holdings, ISIN, quantity, market value in custody</td>
+                        <td><span class="src-freq">Daily EOD (T+0)</span></td>
+                        <td>Custodian Bank</td>
+                    </tr>
+                    <tr>
+                        <td><span class="src-name">Bloomberg Pricing Feed</span></td>
+                        <td><span class="src-badge src-mkt">Bloomberg SFTP</span></td>
+                        <td>EOD closing prices, bid/ask, VWAP, currency rates per ISIN</td>
+                        <td><span class="src-freq">Daily 18:00 UTC</span></td>
+                        <td>Bloomberg LP</td>
+                    </tr>
+                    <tr>
+                        <td><span class="src-name">Reuters Pricing (Backup)</span></td>
+                        <td><span class="src-badge src-mkt">Refinitiv DSS API</span></td>
+                        <td>Redundant pricing source; used when Bloomberg price is stale or missing</td>
+                        <td><span class="src-freq">Daily 18:30 UTC</span></td>
+                        <td>LSEG / Refinitiv</td>
+                    </tr>
+                    <tr>
+                        <td><span class="src-name">Internal OMS Ledger</span></td>
+                        <td><span class="src-badge src-int">Internal DB / API</span></td>
+                        <td>Booked trades, pending settlements, accrued income, cash positions</td>
+                        <td><span class="src-freq">Real-time (T+0)</span></td>
+                        <td>Middle Office</td>
+                    </tr>
+                    <tr>
+                        <td><span class="src-name">Corporate Action Feed</span></td>
+                        <td><span class="src-badge src-ca">DTCC / SIX</span></td>
+                        <td>Stock splits, dividends, mergers, rights issues — keyed by ISIN + ex-date</td>
+                        <td><span class="src-freq">Daily 16:00 UTC</span></td>
+                        <td>DTCC / SIX Financial</td>
+                    </tr>
+                    <tr>
+                        <td><span class="src-name">FX Reference Rates</span></td>
+                        <td><span class="src-badge src-mkt">ECB WS Feed</span></td>
+                        <td>EUR-based reference rates for all major currency pairs</td>
+                        <td><span class="src-freq">Daily 16:00 CET</span></td>
+                        <td>European Central Bank</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SECTION 2: FEATURE ENGINEERING -->
+        <div class="prd-section">
+            <h2><span class="sec-icon" style="background:rgba(6,182,212,0.1)">⚙️</span> 2. Feature Engineering — ML
+                Model Inputs</h2>
+            <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1rem">The following features are computed per
+                exception record and fed into the ML classifier. Each feature was selected based on domain expertise and
+                correlation analysis with historical break labels.</p>
+            <div class="feat-grid">
+                <div class="feat-card"><span class="feat-icon">📦</span>
+                    <div>
+                        <div class="feat-name">Asset Class</div>
+                        <div class="feat-desc">Equity, Fixed Income, Derivative, FX, Cash — drives expected
+                            reconciliation behaviour</div><span class="feat-type ft-cat">Categorical</span>
+                    </div>
+                </div>
+                <div class="feat-card"><span class="feat-icon">💵</span>
+                    <div>
+                        <div class="feat-name">Price Delta %</div>
+                        <div class="feat-desc">Percentage difference between custodian price and internal pricing source
+                            at EOD</div><span class="feat-type ft-num">Numeric</span>
+                    </div>
+                </div>
+                <div class="feat-card"><span class="feat-icon">🏢</span>
+                    <div>
+                        <div class="feat-name">Counterparty ID</div>
+                        <div class="feat-desc">Encoded counterparty — some custodians have systematic pricing lag
+                            patterns</div><span class="feat-type ft-cat">Categorical</span>
+                    </div>
+                </div>
+                <div class="feat-card"><span class="feat-icon">📉</span>
+                    <div>
+                        <div class="feat-name">30-Day Historical Volatility</div>
+                        <div class="feat-desc">Annualised vol of the security — high-vol securities generate more noise
+                            breaks</div><span class="feat-type ft-num">Numeric</span>
+                    </div>
+                </div>
+                <div class="feat-card"><span class="feat-icon">🏛️</span>
+                    <div>
+                        <div class="feat-name">Corporate Action Flag</div>
+                        <div class="feat-desc">Binary flag: did a CA (split, dividend, merger) occur on this ISIN on
+                            trade date?</div><span class="feat-type ft-bin">Binary</span>
+                    </div>
+                </div>
+                <div class="feat-card"><span class="feat-icon">🔄</span>
+                    <div>
+                        <div class="feat-name">Transaction Type</div>
+                        <div class="feat-desc">Buy, Sell, Dividend Receipt, FX, Transfer — each has distinct break
+                            probability distribution</div><span class="feat-type ft-cat">Categorical</span>
+                    </div>
+                </div>
+                <div class="feat-card"><span class="feat-icon">📅</span>
+                    <div>
+                        <div class="feat-name">Settlement Cycle Day</div>
+                        <div class="feat-desc">Days since trade date — T+1/T+2 positions often show timing-only breaks
+                        </div><span class="feat-type ft-num">Numeric</span>
+                    </div>
+                </div>
+                <div class="feat-card"><span class="feat-icon">⏳</span>
+                    <div>
+                        <div class="feat-name">Break Age (Days)</div>
+                        <div class="feat-desc">How many days this specific position has been in break — aged breaks are
+                            more likely real</div><span class="feat-type ft-eng">Engineered</span>
+                    </div>
+                </div>
+                <div class="feat-card"><span class="feat-icon">💰</span>
+                    <div>
+                        <div class="feat-name">NAV Impact ($)</div>
+                        <div class="feat-desc">Absolute dollar impact of the discrepancy on fund NAV — material
+                            threshold filter</div><span class="feat-type ft-eng">Engineered</span>
+                    </div>
+                </div>
+                <div class="feat-card"><span class="feat-icon">📊</span>
+                    <div>
+                        <div class="feat-name">Market vs. YTD Trend</div>
+                        <div class="feat-desc">Ratio of today's break count to trailing 30-day average for this security
+                            — spike detection</div><span class="feat-type ft-eng">Engineered</span>
+                    </div>
+                </div>
+                <div class="feat-card"><span class="feat-icon">🌍</span>
+                    <div>
+                        <div class="feat-name">Domicile / Market</div>
+                        <div class="feat-desc">Exchange market (NYSE, LSE, TSE) — affects settlement conventions and CA
+                            timing</div><span class="feat-type ft-cat">Categorical</span>
+                    </div>
+                </div>
+                <div class="feat-card"><span class="feat-icon">🔁</span>
+                    <div>
+                        <div class="feat-name">Repeat Break Flag</div>
+                        <div class="feat-desc">Has this exact ISIN/account/type break recurred in the past 5 days?
+                            Patterns matter.</div><span class="feat-type ft-bin">Binary</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: DATABASE SCHEMA -->
+        <div class="prd-section">
+            <h2><span class="sec-icon" style="background:rgba(139,92,246,0.1)">🗃️</span> 3. Database Schema
+                (Simplified)</h2>
+            <div class="schema-grid">
+                <div class="schema-table">
+                    <div class="schema-table-header"><span>📋</span><span class="schema-table-name">Trade_Ledger</span>
+                    </div>
+                    <div class="col"><span class="col-name col-pk">trade_id</span><span class="col-type">UUID PK</span>
+                    </div>
+                    <div class="col"><span class="col-name">isin</span><span class="col-type">VARCHAR</span></div>
+                    <div class="col"><span class="col-name">trade_date</span><span class="col-type">DATE</span></div>
+                    <div class="col"><span class="col-name">settle_date</span><span class="col-type">DATE</span></div>
+                    <div class="col"><span class="col-name">quantity</span><span class="col-type">DECIMAL</span></div>
+                    <div class="col"><span class="col-name">internal_price</span><span class="col-type">DECIMAL</span>
+                    </div>
+                    <div class="col"><span class="col-name">transaction_type</span><span class="col-type">ENUM</span>
+                    </div>
+                    <div class="col"><span class="col-name">account_id</span><span class="col-type col-fk">UUID
+                            FK</span></div>
+                    <div class="col"><span class="col-name">fund_id</span><span class="col-type col-fk">UUID FK</span>
+                    </div>
+                </div>
+                <div class="schema-table">
+                    <div class="schema-table-header"><span>🏦</span><span
+                            class="schema-table-name">Custodian_Feed</span></div>
+                    <div class="col"><span class="col-name col-pk">feed_id</span><span class="col-type">UUID PK</span>
+                    </div>
+                    <div class="col"><span class="col-name">isin</span><span class="col-type">VARCHAR</span></div>
+                    <div class="col"><span class="col-name">feed_date</span><span class="col-type">DATE</span></div>
+                    <div class="col"><span class="col-name">custodian_qty</span><span class="col-type">DECIMAL</span>
+                    </div>
+                    <div class="col"><span class="col-name">custodian_price</span><span class="col-type">DECIMAL</span>
+                    </div>
+                    <div class="col"><span class="col-name">cash_balance</span><span class="col-type">DECIMAL</span>
+                    </div>
+                    <div class="col"><span class="col-name">currency</span><span class="col-type">CHAR(3)</span></div>
+                    <div class="col"><span class="col-name">custodian_id</span><span class="col-type col-fk">UUID
+                            FK</span></div>
+                    <div class="col"><span class="col-name">account_id</span><span class="col-type col-fk">UUID
+                            FK</span></div>
+                </div>
+                <div class="schema-table">
+                    <div class="schema-table-header"><span>📰</span><span
+                            class="schema-table-name">Corporate_Actions</span></div>
+                    <div class="col"><span class="col-name col-pk">ca_id</span><span class="col-type">UUID PK</span>
+                    </div>
+                    <div class="col"><span class="col-name">isin</span><span class="col-type">VARCHAR</span></div>
+                    <div class="col"><span class="col-name">ca_type</span><span class="col-type">ENUM</span></div>
+                    <div class="col"><span class="col-name">ex_date</span><span class="col-type">DATE</span></div>
+                    <div class="col"><span class="col-name">ratio</span><span class="col-type">DECIMAL</span></div>
+                    <div class="col"><span class="col-name">source</span><span class="col-type">VARCHAR</span></div>
+                </div>
+                <div class="schema-table">
+                    <div class="schema-table-header"><span>⚠️</span><span class="schema-table-name">Break_History</span>
+                    </div>
+                    <div class="col"><span class="col-name col-pk">break_id</span><span class="col-type">UUID PK</span>
+                    </div>
+                    <div class="col"><span class="col-name">isin</span><span class="col-type">VARCHAR</span></div>
+                    <div class="col"><span class="col-name">break_date</span><span class="col-type">DATE</span></div>
+                    <div class="col"><span class="col-name">break_type</span><span class="col-type">ENUM</span></div>
+                    <div class="col"><span class="col-name">delta_value</span><span class="col-type">DECIMAL</span>
+                    </div>
+                    <div class="col"><span class="col-name">label</span><span class="col-type">ENUM</span></div>
+                    <div class="col"><span class="col-name">resolution</span><span class="col-type">VARCHAR</span></div>
+                    <div class="col"><span class="col-name">trade_id</span><span class="col-type col-fk">UUID FK</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 4: SQL QUERY -->
+        <div class="prd-section">
+            <h2><span class="sec-icon" style="background:rgba(6,182,212,0.1)">💾</span> 4. ML Training Data Extraction —
+                SQL Query</h2>
+            <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1rem">This query joins the internal ledger,
+                custodian feed, corporate action calendar, and historical break labels to produce the feature dataset
+                for model training. Each row represents one labelled exception.</p>
+            <div class="sql-wrap">
+                <div class="sql-header">
+                    <span class="sql-title">training_data_extract.sql — ML Feature Dataset for NAV Exception
+                        Classifier</span>
+                    <span class="sql-lang">SQL</span>
+                </div>
+                <pre><code class="language-sql">-- =============================================================================
+-- NAV AI Engine — ML Training Data Extraction
+-- Purpose  : Build labelled feature dataset for break classification model
+-- Tables   : Trade_Ledger, Custodian_Feed, Corporate_Actions, Break_History,
+--            Security_Master, Price_History
+-- Label    : break_label ('TRUE_BREAK', 'FALSE_POSITIVE', 'TIMING_DIFF',
+--                         'CORP_ACTION', 'DATA_QUALITY')
+-- =============================================================================
+
+WITH
+
+-- ─── Step 1: Join internal ledger with custodian feed on ISIN + date ─────────
+raw_breaks AS (
+    SELECT
+        tl.trade_id,
+        tl.isin,
+        tl.trade_date,
+        tl.settle_date,
+        tl.transaction_type,
+        tl.quantity                                       AS ledger_qty,
+        tl.internal_price                                 AS ledger_price,
+        cf.custodian_qty,
+        cf.custodian_price,
+        cf.currency,
+        cf.custodian_id,
+        tl.fund_id,
+        tl.account_id,
+
+        -- Quantity discrepancy
+        (cf.custodian_qty - tl.quantity)                  AS qty_delta,
+
+        -- Price discrepancy
+        (cf.custodian_price - tl.internal_price)          AS price_delta_abs,
+
+        -- Price discrepancy as a percentage
+        CASE
+            WHEN tl.internal_price <> 0
+            THEN ABS(cf.custodian_price - tl.internal_price)
+                 / tl.internal_price * 100
+            ELSE NULL
+        END                                               AS price_delta_pct,
+
+        -- Dollar NAV impact (qty × price delta)
+        ABS(tl.quantity * (cf.custodian_price - tl.internal_price))
+                                                          AS nav_impact_usd
+
+    FROM      Trade_Ledger   tl
+    INNER JOIN Custodian_Feed cf
+        ON  cf.isin       = tl.isin
+        AND cf.feed_date  = tl.trade_date
+        AND cf.account_id = tl.account_id
+    WHERE
+        -- Only records with a material discrepancy (> $0.01 OR > 0 qty diff)
+        (ABS(cf.custodian_price - tl.internal_price) > 0.01
+         OR ABS(cf.custodian_qty - tl.quantity)      > 0)
+        -- Training window: last 18 months of history
+        AND tl.trade_date >= CURRENT_DATE - INTERVAL '18 months'
+),
+
+-- ─── Step 2: Tag corporate action events on the same ISIN + trade date ───────
+ca_flags AS (
+    SELECT
+        rb.*,
+        CASE WHEN ca.ca_id IS NOT NULL THEN 1 ELSE 0 END  AS corp_action_flag,
+        ca.ca_type                                         AS ca_event_type,
+        ca.ratio                                           AS ca_ratio
+    FROM raw_breaks rb
+    LEFT JOIN Corporate_Actions ca
+        ON  ca.isin    = rb.isin
+        AND ca.ex_date = rb.trade_date
+        -- Only material CA types that affect pricing or quantity
+        AND ca.ca_type IN ('STOCK_SPLIT','REVERSE_SPLIT','RIGHTS_ISSUE',
+                           'SPECIAL_DIVIDEND','MERGER_RATIO_CHANGE')
+),
+
+-- ─── Step 3: Compute 30-day historical volatility per security ────────────────
+security_vol AS (
+    SELECT
+        isin,
+        STDDEV(daily_return) * SQRT(252)                  AS hist_vol_30d
+    FROM (
+        SELECT
+            isin,
+            trade_date,
+            (close_price - LAG(close_price) OVER (PARTITION BY isin ORDER BY trade_date))
+            / NULLIF(LAG(close_price) OVER (PARTITION BY isin ORDER BY trade_date), 0)
+                                                          AS daily_return
+        FROM Price_History
+        WHERE trade_date >= CURRENT_DATE - INTERVAL '30 days'
+    ) r
+    GROUP BY isin
+),
+
+-- ─── Step 4: Compute break age (days in continuous break for same ISIN) ───────
+break_age AS (
+    SELECT
+        isin,
+        break_date,
+        DATEDIFF('day',
+            MIN(break_date) OVER (
+                PARTITION BY isin, break_type
+                ORDER BY break_date
+                ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+            ), break_date
+        ) + 1                                             AS break_age_days
+    FROM Break_History
+),
+
+-- ─── Step 5: Flag repeat breaks (same ISIN in break within last 5 days) ───────
+repeat_flags AS (
+    SELECT DISTINCT
+        bh.isin,
+        bh.break_date,
+        1                                                 AS repeat_break_flag
+    FROM Break_History bh
+    WHERE EXISTS (
+        SELECT 1 FROM Break_History bh2
+        WHERE  bh2.isin       = bh.isin
+        AND    bh2.break_date  < bh.break_date
+        AND    bh2.break_date >= bh.break_date - INTERVAL '5 days'
+    )
+),
+
+-- ─── Step 6: Attach security master data (asset class, domicile) ─────────────
+enriched AS (
+    SELECT
+        cf.*,
+        sm.asset_class,
+        sm.exchange_market,
+        sm.domicile,
+        cf.settle_date - cf.trade_date                    AS settlement_cycle_days,
+        COALESCE(sv.hist_vol_30d, 0)                      AS hist_vol_30d,
+        COALESCE(ba.break_age_days, 1)                    AS break_age_days,
+        COALESCE(rf.repeat_break_flag, 0)                  AS repeat_break_flag
+    FROM ca_flags cf
+    LEFT JOIN Security_Master sm ON sm.isin = cf.isin
+    LEFT JOIN security_vol    sv ON sv.isin = cf.isin
+    LEFT JOIN break_age       ba ON ba.isin = cf.isin AND ba.break_date = cf.trade_date
+    LEFT JOIN repeat_flags    rf ON rf.isin = cf.isin AND rf.break_date = cf.trade_date
+)
+
+-- ─── Final SELECT: Feature dataset with break labels ─────────────────────────
+SELECT
+    e.trade_id,
+    e.isin,
+    e.trade_date,
+    e.fund_id,
+    e.custodian_id,
+
+    -- ── FEATURES ──────────────────────────────────────────────────────────────
+    e.asset_class,                    -- Categorical
+    e.transaction_type,               -- Categorical
+    e.exchange_market,                -- Categorical
+    e.domicile,                       -- Categorical
+    e.currency,                       -- Categorical
+
+    e.qty_delta,                      -- Numeric
+    e.price_delta_abs,                -- Numeric
+    e.price_delta_pct,                -- Numeric  ★ key signal
+    e.nav_impact_usd,                 -- Numeric  ★ key signal (material filter)
+    e.hist_vol_30d,                   -- Numeric
+    e.settlement_cycle_days,          -- Numeric
+    e.break_age_days,                 -- Numeric (engineered)
+
+    e.corp_action_flag,               -- Binary   ★ highest-weight feature
+    e.ca_event_type,                  -- Categorical (if CA exists)
+    e.ca_ratio,                       -- Numeric (e.g., 2.0 for 2-for-1 split)
+    e.repeat_break_flag,              -- Binary
+
+    -- ── LABEL (Target variable for supervised learning) ────────────────────
+    bh.label                          AS break_label
+    -- Values: 'TRUE_BREAK' | 'FALSE_POSITIVE' | 'TIMING_DIFF' |
+    --         'CORP_ACTION' | 'DATA_QUALITY'
+
+FROM enriched e
+-- Join to historical labels for supervised training
+INNER JOIN Break_History bh
+    ON  bh.trade_id  = e.trade_id
+    AND bh.break_date = e.trade_date
+    -- Only use records that were manually labelled by fund accountants
+    AND bh.label IS NOT NULL
+
+ORDER BY
+    e.nav_impact_usd DESC,
+    e.trade_date     DESC;
+
+-- =============================================================================
+-- Notes:
+--   ★ corp_action_flag + price_delta_pct are expected to be the highest-
+--     importance features from SHAP analysis.
+--   ★ nav_impact_usd > $50,000 triggers mandatory human review regardless
+--     of ML confidence (hard override rule).
+--   ★ Dataset expected size: ~85,000 labelled rows over 18-month window.
+-- =============================================================================
+</code></pre>
+            </div>
+        </div>
+
+    </div>
+
+    <script>hljs.highlightAll();</script>
+
+    <footer
+        style="position:relative;z-index:1;text-align:center;padding:2.5rem 2rem;color:var(--muted);font-size:0.8rem;border-top:1px solid var(--border)">
+        <div style="margin-bottom:0.3rem">Phase 03 — Data Strategy &amp; SQL &nbsp;·&nbsp; NAV-AI Reconciliation Engine
+        </div>
+        <div>Developed by <span style="color:var(--accent)">Prakush Shende</span> &nbsp;·&nbsp; <span
+                style="color:var(--gold)">Demo Version</span></div>
+    </footer>
+</body>
+
+</html>

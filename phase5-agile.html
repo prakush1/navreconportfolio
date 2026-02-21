@@ -1,0 +1,1080 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head><base target="_blank">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Phase 5 — Agile User Stories | NAV-AI Engine</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --bg: #071628;
+            --bg2: #0c1f36;
+            --surface: #102035;
+            --surface2: #0d1e30;
+            --border: rgba(99, 179, 255, 0.12);
+            --border2: rgba(99, 179, 255, 0.18);
+            --accent: #f59e0b;
+            --accent2: #3b82f6;
+            --accent3: #06b6d4;
+            --gold: #f59e0b;
+            --green: #10b981;
+            --red: #ef4444;
+            --purple: #8b5cf6;
+            --text: #e2e8f0;
+            --muted: #64748b;
+            --muted2: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 60% 0%, rgba(245, 158, 11, 0.14) 0%, transparent 60%), radial-gradient(ellipse 50% 40% at 20% 80%, rgba(59, 130, 246, 0.10) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 3rem;
+            background: rgba(5, 9, 18, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border)
+        }
+
+        .nav-brand {
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: var(--gold);
+            text-transform: uppercase;
+            text-decoration: none
+        }
+
+        .nav-pill {
+            font-size: 0.75rem;
+            color: var(--muted);
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            padding: 0.3rem 0.8rem;
+            border-radius: 999px
+        }
+
+        .page-wrap {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 7rem 2rem 5rem
+        }
+
+        .doc-header {
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .doc-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.25);
+            border-radius: 999px;
+            padding: 0.3rem 0.9rem;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-bottom: 1.5rem
+        }
+
+        .doc-header h1 {
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 0.8rem
+        }
+
+        .doc-header h1 span {
+            background: linear-gradient(135deg, var(--gold), #fb923c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .doc-header p {
+            color: var(--muted);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            max-width: 680px
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem
+        }
+
+        .sec-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0
+        }
+
+        .prd-section {
+            margin-bottom: 3.5rem
+        }
+
+        /* ── EPIC CARD ── */
+        .epic-card {
+            background: var(--surface);
+            border: 1px solid var(--border2);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden
+        }
+
+        .epic-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--epic-color, var(--gold))
+        }
+
+        .epic-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.5rem
+        }
+
+        .epic-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.6rem
+        }
+
+        .epic-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--epic-color, var(--gold));
+            letter-spacing: 0.1em;
+            text-transform: uppercase
+        }
+
+        .epic-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--gold);
+            border: 1px solid rgba(245, 158, 11, 0.25)
+        }
+
+        .epic-budget {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--muted2);
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.3rem 0.8rem
+        }
+
+        .epic-card h3 {
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: -0.01em
+        }
+
+        .epic-desc {
+            font-size: 0.87rem;
+            color: var(--muted);
+            line-height: 1.7;
+            margin-top: 0.4rem
+        }
+
+        /* ── USER STORIES ── */
+        .stories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem
+        }
+
+        .story-card {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.3rem;
+            transition: border-color 0.2s;
+            position: relative
+        }
+
+        .story-card:hover {
+            border-color: rgba(99, 179, 255, 0.25)
+        }
+
+        .story-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.8rem
+        }
+
+        .story-id {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--muted);
+            font-weight: 600
+        }
+
+        .story-pts {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+            background: rgba(59, 130, 246, 0.12);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.25)
+        }
+
+        .story-persona {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-bottom: 0.7rem
+        }
+
+        .persona-chip {
+            font-size: 0.68rem;
+            font-weight: 600;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--accent3);
+            border: 1px solid rgba(6, 182, 212, 0.2)
+        }
+
+        .story-text {
+            font-size: 0.85rem;
+            color: var(--text);
+            line-height: 1.65;
+            margin-bottom: 1rem;
+            font-style: italic
+        }
+
+        .story-text em {
+            color: var(--gold);
+            font-style: normal
+        }
+
+        .ac-title {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--muted);
+            margin-bottom: 0.5rem
+        }
+
+        .ac-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem
+        }
+
+        .ac-list li {
+            font-size: 0.78rem;
+            color: var(--muted2);
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            line-height: 1.5
+        }
+
+        .ac-list li::before {
+            content: '✓';
+            color: var(--green);
+            font-weight: 700;
+            flex-shrink: 0;
+            margin-top: 1px
+        }
+
+        .story-priority {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%
+        }
+
+        .pr-critical {
+            background: var(--red);
+            box-shadow: 0 0 6px var(--red)
+        }
+
+        .pr-high {
+            background: var(--gold);
+            box-shadow: 0 0 6px var(--gold)
+        }
+
+        .pr-med {
+            background: var(--accent3);
+            box-shadow: 0 0 6px var(--accent3)
+        }
+
+        /* ── KANBAN BOARD ── */
+        .kanban {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1rem
+        }
+
+        @media(max-width:700px) {
+            .kanban {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .kanban-col {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.2rem
+        }
+
+        .kanban-col-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem
+        }
+
+        .kanban-col-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em
+        }
+
+        .kanban-col-count {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.15rem 0.55rem;
+            border-radius: 999px
+        }
+
+        .col-todo .kanban-col-title {
+            color: var(--muted2)
+        }
+
+        .col-todo .kanban-col-count {
+            background: rgba(100, 116, 139, 0.15);
+            color: var(--muted2)
+        }
+
+        .col-prog .kanban-col-title {
+            color: var(--gold)
+        }
+
+        .col-prog .kanban-col-count {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--gold)
+        }
+
+        .col-done .kanban-col-title {
+            color: var(--green)
+        }
+
+        .col-done .kanban-col-count {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--green)
+        }
+
+        .kanban-ticket {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.9rem;
+            margin-bottom: 0.6rem;
+            cursor: default;
+            transition: border-color 0.2s
+        }
+
+        .kanban-ticket:hover {
+            border-color: var(--border2)
+        }
+
+        .ticket-id {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.62rem;
+            color: var(--muted);
+            margin-bottom: 0.4rem
+        }
+
+        .ticket-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 0.5rem
+        }
+
+        .ticket-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        .ticket-type {
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 0.15rem 0.45rem;
+            border-radius: 5px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase
+        }
+
+        .tt-epic {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--gold)
+        }
+
+        .tt-story {
+            background: rgba(59, 130, 246, 0.1);
+            color: #60a5fa
+        }
+
+        .tt-task {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--accent3)
+        }
+
+        .tt-bug {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--red)
+        }
+
+        .ticket-pts {
+            font-size: 0.62rem;
+            color: var(--muted);
+            font-weight: 700
+        }
+
+        /* ── SPRINT TABLE ── */
+        .sprint-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            background: var(--surface);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border)
+        }
+
+        .sprint-table th {
+            text-align: left;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: 0.8rem 1.1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid var(--border)
+        }
+
+        .sprint-table td {
+            padding: 0.85rem 1.1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            font-size: 0.85rem;
+            vertical-align: middle
+        }
+
+        .sprint-table tr:last-child td {
+            border-bottom: none
+        }
+
+        .sprint-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--gold)
+        }
+
+        .sprint-goal {
+            font-weight: 600;
+            margin-bottom: 0.2rem
+        }
+
+        .sprint-stories {
+            font-size: 0.75rem;
+            color: var(--muted)
+        }
+
+        .progress-bar {
+            height: 5px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.06);
+            overflow: hidden;
+            width: 100%;
+            min-width: 80px
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s
+        }
+    </style>
+<style>nav { display: none !important; } body, html { padding-top: 0 !important; }</style></head>
+
+<body>
+    <nav>
+        <a href="index.html" class="nav-brand">← NAV-AI Engine</a>
+        <div style="display:flex;align-items:center;gap:1rem">
+            <span style="font-size:0.76rem;font-weight:600;color:#94a3b8;white-space:nowrap">Developed by <strong
+                    style="color:#e2e8f0;font-weight:700">Prakush Shende</strong> &nbsp;·&nbsp; <span
+                    style="color:#f59e0b">Demo Version</span></span>
+            <span class="nav-pill">Phase 05 · Agile</span>
+        </div>
+    </nav>
+
+    <div class="page-wrap">
+        <div class="doc-header">
+            <div class="doc-badge">🏃 Agile Epics &amp; User Stories</div>
+            <h1>Sprint-Ready <span>Product Backlog</span></h1>
+            <p>Epics, user stories with acceptance criteria, sprint breakdown, and a Kanban board mockup for engineering
+                handoff. Written in standard Agile format for Jira-ready delivery.</p>
+        </div>
+
+        <!-- ── EPICS ── -->
+        <div class="prd-section">
+            <h2><span class="sec-icon" style="background:rgba(245,158,11,0.1)">📌</span> 1. Epics</h2>
+
+            <!-- EPIC 1 -->
+            <div class="epic-card" style="--epic-color:#f59e0b">
+                <div class="epic-header">
+                    <div>
+                        <div class="epic-meta"><span class="epic-num">EPIC-01</span><span class="epic-label">Epic</span>
+                        </div>
+                        <h3>ML-Powered Exception Classification Engine</h3>
+                        <p class="epic-desc">Build the core machine learning model that ingests reconciliation break
+                            data, computes features, and outputs a confidence score and break category for each
+                            exception item.</p>
+                    </div>
+                    <span class="epic-budget">20 Story Points</span>
+                </div>
+                <div class="stories-grid">
+
+                    <div class="story-card">
+                        <div class="story-priority pr-critical"></div>
+                        <div class="story-header"><span class="story-id">NAV-101</span><span class="story-pts">8
+                                pts</span></div>
+                        <div class="story-persona"><span class="persona-chip">Fund Accountant</span></div>
+                        <div class="story-text">"As a <em>Fund Accountant</em>, I want the system to automatically flag
+                            and suppress pricing breaks that are the direct result of a documented corporate action, so
+                            that I do not waste time investigating valid market adjustments."</div>
+                        <div class="ac-title">Acceptance Criteria</div>
+                        <ul class="ac-list">
+                            <li>System must ingest the daily corporate action feed from DTCC/SIX before the EOD recon
+                                run</li>
+                            <li>If a price break &gt;5% occurs on a security with a corresponding stock split on the
+                                same trade date, the AI must tag the break as "Corp Action — Auto-Cleared"</li>
+                            <li>The auto-cleared break must be logged in the immutable audit trail with model decision,
+                                confidence score, and CA event reference</li>
+                            <li>If the CA feed is unavailable or &gt;2 hours stale, the system must fall back to human
+                                review queue (no auto-clear)</li>
+                        </ul>
+                    </div>
+
+                    <div class="story-card">
+                        <div class="story-priority pr-critical"></div>
+                        <div class="story-header"><span class="story-id">NAV-102</span><span class="story-pts">5
+                                pts</span></div>
+                        <div class="story-persona"><span class="persona-chip">Middle Office Analyst</span></div>
+                        <div class="story-text">"As a <em>Middle Office Analyst</em>, I want the AI model to assign a
+                            probability score to every exception item, so that I can quickly see which breaks are likely
+                            noise versus genuine operational failures."</div>
+                        <div class="ac-title">Acceptance Criteria</div>
+                        <ul class="ac-list">
+                            <li>Every exception item must display a confidence score (0–100%) and predicted category
+                            </li>
+                            <li>Items with confidence ≥90% are eligible for auto-clear; confidence &lt;60% is mandatory
+                                human review</li>
+                            <li>Score must be accompanied by top-3 contributing factors (SHAP values rendered in plain
+                                English)</li>
+                            <li>Score must refresh if underlying data is updated before NAV strike</li>
+                        </ul>
+                    </div>
+
+                    <div class="story-card">
+                        <div class="story-priority pr-high"></div>
+                        <div class="story-header"><span class="story-id">NAV-103</span><span class="story-pts">7
+                                pts</span></div>
+                        <div class="story-persona"><span class="persona-chip">Fund Accountant</span></div>
+                        <div class="story-text">"As a <em>Fund Accountant</em>, I want breaks with NAV impact above
+                            $50,000 to always be routed to my review queue regardless of AI confidence, so that material
+                            errors cannot be silently suppressed."</div>
+                        <div class="ac-title">Acceptance Criteria</div>
+                        <ul class="ac-list">
+                            <li>Hard override rule: nav_impact_usd &gt; $50,000 → always routed to human queue, AI
+                                confidence ignored</li>
+                            <li>Items subject to the override must display a "Manual Override — Material Threshold"
+                                badge</li>
+                            <li>Override threshold must be configurable per fund by the NAV Controller (with audit log)
+                            </li>
+                            <li>Unit tests must cover boundary cases: $49,999 (AI eligible), $50,000 (override), $50,001
+                                (override)</li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- EPIC 2 -->
+            <div class="epic-card" style="--epic-color:#3b82f6">
+                <div class="epic-header">
+                    <div>
+                        <div class="epic-meta"><span class="epic-num" style="color:#3b82f6">EPIC-02</span><span
+                                class="epic-label"
+                                style="background:rgba(59,130,246,0.1);color:#60a5fa;border-color:rgba(59,130,246,0.3)">Epic</span>
+                        </div>
+                        <h3>NAV Controller Dashboard &amp; UX</h3>
+                        <p class="epic-desc">Design and build the exception management user interface — including the
+                            break severity heatmap, AI confidence queue, trend analytics, and the NAV sign-off approval
+                            workflow.</p>
+                    </div>
+                    <span class="epic-budget">18 Story Points</span>
+                </div>
+                <div class="stories-grid">
+
+                    <div class="story-card">
+                        <div class="story-priority pr-high"></div>
+                        <div class="story-header"><span class="story-id">NAV-201</span><span class="story-pts">5
+                                pts</span></div>
+                        <div class="story-persona"><span class="persona-chip">NAV Controller</span></div>
+                        <div class="story-text">"As a <em>NAV Controller</em>, I want a real-time dashboard showing the
+                            count of auto-cleared vs. pending exceptions, so that I can assess whether the fund is on
+                            track to strike NAV on time."</div>
+                        <div class="ac-title">Acceptance Criteria</div>
+                        <ul class="ac-list">
+                            <li>Dashboard must display: total exceptions, AI auto-cleared count, pending review count,
+                                and estimated NAV strike time</li>
+                            <li>KPI tiles must refresh automatically every 5 minutes during the EOD run window</li>
+                            <li>A fund-level filter must allow the Controller to view per-fund breakdowns</li>
+                            <li>Accessibility: all interactive elements must be keyboard-navigable and WCAG AA compliant
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="story-card">
+                        <div class="story-priority pr-high"></div>
+                        <div class="story-header"><span class="story-id">NAV-202</span><span class="story-pts">8
+                                pts</span></div>
+                        <div class="story-persona"><span class="persona-chip">Fund Accountant</span></div>
+                        <div class="story-text">"As a <em>Fund Accountant</em>, I want an AI Confidence Queue that shows
+                            me the highest-priority unresolved exceptions ranked by NAV impact, with AI-generated root
+                            cause labels, so that I can triage my work efficiently."</div>
+                        <div class="ac-title">Acceptance Criteria</div>
+                        <ul class="ac-list">
+                            <li>Queue must display: ISIN, security name, AI confidence %, root cause tag, NAV impact,
+                                status, and action button</li>
+                            <li>Queue must be sortable by any column and filterable by root cause category</li>
+                            <li>Items in ESCALATED status must be visually differentiated (red border) from normal
+                                review items</li>
+                            <li>Clicking "Review" must open a detail drawer with full break history and AI explanation
+                                without page navigation</li>
+                        </ul>
+                    </div>
+
+                    <div class="story-card">
+                        <div class="story-priority pr-med"></div>
+                        <div class="story-header"><span class="story-id">NAV-203</span><span class="story-pts">5
+                                pts</span></div>
+                        <div class="story-persona"><span class="persona-chip">Middle Office Analyst</span></div>
+                        <div class="story-text">"As a <em>Middle Office Analyst</em>, I want a 30-day trend chart
+                            showing the reduction in manual touchpoints over time, so that I can demonstrate the ROI of
+                            the AI system to senior management."</div>
+                        <div class="ac-title">Acceptance Criteria</div>
+                        <ul class="ac-list">
+                            <li>Chart must show two series: manual investigations per day and AI auto-clears per day
+                            </li>
+                            <li>Chart must be exportable as PNG/SVG for inclusion in management reports</li>
+                            <li>An annotation must mark the date of AI go-live for before/after comparison</li>
+                            <li>Hovering must display exact values for both series on the selected date</li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- EPIC 3 -->
+            <div class="epic-card" style="--epic-color:#10b981">
+                <div class="epic-header">
+                    <div>
+                        <div class="epic-meta"><span class="epic-num" style="color:#10b981">EPIC-03</span><span
+                                class="epic-label"
+                                style="background:rgba(16,185,129,0.1);color:#34d399;border-color:rgba(16,185,129,0.3)">Epic</span>
+                        </div>
+                        <h3>Data Ingestion &amp; Audit Compliance</h3>
+                        <p class="epic-desc">Build the automated EOD data ingestion pipeline, compliance audit trail,
+                            and model monitoring framework to ensure the system is production-ready and regulatorily
+                            defensible.</p>
+                    </div>
+                    <span class="epic-budget">13 Story Points</span>
+                </div>
+                <div class="stories-grid">
+
+                    <div class="story-card">
+                        <div class="story-priority pr-critical"></div>
+                        <div class="story-header"><span class="story-id">NAV-301</span><span class="story-pts">5
+                                pts</span></div>
+                        <div class="story-persona"><span class="persona-chip">Compliance Officer</span></div>
+                        <div class="story-text">"As a <em>Compliance Officer</em>, I want every AI auto-cleared
+                            exception to be stored in an immutable audit log with the full decision rationale, so that
+                            we can defend any automated decision to a regulator."</div>
+                        <div class="ac-title">Acceptance Criteria</div>
+                        <ul class="ac-list">
+                            <li>Audit log entries must include: timestamp, ISIN, break type, AI confidence score, top-3
+                                features, decision outcome, and model version</li>
+                            <li>Audit log must be write-once / append-only (no update or delete permissions for any
+                                role)</li>
+                            <li>Log must be searchable by date range, fund, ISIN, and decision outcome</li>
+                            <li>Retention policy: 7 years minimum, in line with UCITS/AIFMD requirements</li>
+                        </ul>
+                    </div>
+
+                    <div class="story-card">
+                        <div class="story-priority pr-high"></div>
+                        <div class="story-header"><span class="story-id">NAV-302</span><span class="story-pts">8
+                                pts</span></div>
+                        <div class="story-persona"><span class="persona-chip">Middle Office Analyst</span></div>
+                        <div class="story-text">"As a <em>Middle Office Analyst</em>, I want automated alerts when AI
+                            model accuracy drops below 88%, so that I can trigger a model review before the system
+                            begins suppressing true breaks."</div>
+                        <div class="ac-title">Acceptance Criteria</div>
+                        <ul class="ac-list">
+                            <li>System must compute rolling 30-day precision/recall on labelled samples daily</li>
+                            <li>Alert must be sent via email and in-app notification when precision &lt;88% for 3
+                                consecutive days</li>
+                            <li>Alert must auto-disable the auto-clear feature until model is reviewed and re-approved
+                            </li>
+                            <li>Model monitoring dashboard must show accuracy trend, confusion matrix, and top
+                                misclassified categories</li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ── SPRINT BREAKDOWN ── -->
+        <div class="prd-section">
+            <h2><span class="sec-icon" style="background:rgba(6,182,212,0.1)">🗓️</span> 2. Sprint Breakdown (8 × 2-Week
+                Sprints)</h2>
+            <table class="sprint-table">
+                <thead>
+                    <tr>
+                        <th>Sprint</th>
+                        <th>Goal</th>
+                        <th>Stories</th>
+                        <th>Points</th>
+                        <th>Progress</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="sprint-num">S1</span></td>
+                        <td>
+                            <div class="sprint-goal">Data Infrastructure &amp; Schema</div>
+                            <div class="sprint-stories">Database setup, SWIFT MT940/MT535 ingestion pipeline, Bloomberg
+                                API connector</div>
+                        </td>
+                        <td>NAV-301, NAV-302 (partial)</td>
+                        <td>13</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:100%;background:var(--green)"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="sprint-num">S2</span></td>
+                        <td>
+                            <div class="sprint-goal">Feature Engineering Pipeline</div>
+                            <div class="sprint-stories">Price delta calc, CA flag integration, break age, repeat break,
+                                historical vol computation</div>
+                        </td>
+                        <td>NAV-102 (partial)</td>
+                        <td>8</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:100%;background:var(--green)"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="sprint-num">S3</span></td>
+                        <td>
+                            <div class="sprint-goal">ML Model — Training &amp; Evaluation</div>
+                            <div class="sprint-stories">XGBoost model training on 18-month historical data, SHAP
+                                explainability, cross-validation</div>
+                        </td>
+                        <td>NAV-101, NAV-102</td>
+                        <td>13</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:80%;background:var(--gold)"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="sprint-num">S4</span></td>
+                        <td>
+                            <div class="sprint-goal">Confidence Scoring &amp; Auto-Clear Logic</div>
+                            <div class="sprint-stories">Decision engine, material threshold override, CA feed failover,
+                                audit logging</div>
+                        </td>
+                        <td>NAV-103, NAV-301</td>
+                        <td>12</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:40%;background:var(--gold)"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="sprint-num">S5</span></td>
+                        <td>
+                            <div class="sprint-goal">Dashboard — KPIs &amp; Heatmap</div>
+                            <div class="sprint-stories">NAV Controller dashboard MVP, KPI tiles, break severity heatmap,
+                                fund selector</div>
+                        </td>
+                        <td>NAV-201, NAV-203 (partial)</td>
+                        <td>10</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:10%;background:var(--red)"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="sprint-num">S6</span></td>
+                        <td>
+                            <div class="sprint-goal">Dashboard — AI Queue &amp; Trend Chart</div>
+                            <div class="sprint-stories">Confidence queue, root cause filtering, 30-day trend chart,
+                                export functionality</div>
+                        </td>
+                        <td>NAV-202, NAV-203</td>
+                        <td>13</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:0%;background:var(--muted)"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="sprint-num">S7</span></td>
+                        <td>
+                            <div class="sprint-goal">Model Monitoring &amp; UAT</div>
+                            <div class="sprint-stories">Accuracy monitoring dashboard, alert system, user acceptance
+                                testing with fund accountants</div>
+                        </td>
+                        <td>NAV-302 + UAT</td>
+                        <td>10</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:0%;background:var(--muted)"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="sprint-num">S8</span></td>
+                        <td>
+                            <div class="sprint-goal">Hardening &amp; Go-Live</div>
+                            <div class="sprint-stories">Security review, performance testing, compliance sign-off,
+                                phased production rollout</div>
+                        </td>
+                        <td>All remaining + Bug fixes</td>
+                        <td>8</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:0%;background:var(--muted)"></div>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ── KANBAN BOARD ── -->
+        <div class="prd-section">
+            <h2><span class="sec-icon" style="background:rgba(139,92,246,0.1)">📋</span> 3. Kanban Board — Sprint 3
+                (Current)</h2>
+            <div class="kanban">
+                <div class="kanban-col col-todo">
+                    <div class="kanban-col-header">
+                        <span class="kanban-col-title">To Do</span>
+                        <span class="kanban-col-count">4</span>
+                    </div>
+                    <div class="kanban-ticket">
+                        <div class="ticket-id">NAV-101 · Sprint 3</div>
+                        <div class="ticket-title">Integrate DTCC corporate action feed into feature pipeline</div>
+                        <div class="ticket-footer"><span class="ticket-type tt-story">Story</span><span
+                                class="ticket-pts">5 pts</span></div>
+                    </div>
+                    <div class="kanban-ticket">
+                        <div class="ticket-id">NAV-108 · Sprint 3</div>
+                        <div class="ticket-title">Write unit tests for material threshold override (boundary cases)
+                        </div>
+                        <div class="ticket-footer"><span class="ticket-type tt-task">Task</span><span
+                                class="ticket-pts">2 pts</span></div>
+                    </div>
+                    <div class="kanban-ticket">
+                        <div class="ticket-id">NAV-109 · Sprint 3</div>
+                        <div class="ticket-title">Set up MLflow experiment tracking for model versioning</div>
+                        <div class="ticket-footer"><span class="ticket-type tt-task">Task</span><span
+                                class="ticket-pts">3 pts</span></div>
+                    </div>
+                    <div class="kanban-ticket">
+                        <div class="ticket-id">NAV-110 · Sprint 3</div>
+                        <div class="ticket-title">Compute SHAP values and map to plain-English explanations</div>
+                        <div class="ticket-footer"><span class="ticket-type tt-story">Story</span><span
+                                class="ticket-pts">3 pts</span></div>
+                    </div>
+                </div>
+
+                <div class="kanban-col col-prog">
+                    <div class="kanban-col-header">
+                        <span class="kanban-col-title">In Progress</span>
+                        <span class="kanban-col-count">3</span>
+                    </div>
+                    <div class="kanban-ticket">
+                        <div class="ticket-id">NAV-102 · Sprint 3</div>
+                        <div class="ticket-title">Train XGBoost classifier on 18-month labelled break dataset</div>
+                        <div class="ticket-footer"><span class="ticket-type tt-story">Story</span><span
+                                class="ticket-pts">5 pts</span></div>
+                    </div>
+                    <div class="kanban-ticket">
+                        <div class="ticket-id">NAV-105 · Sprint 3</div>
+                        <div class="ticket-title">Cross-validate model on holdout set; generate confusion matrix</div>
+                        <div class="ticket-footer"><span class="ticket-type tt-task">Task</span><span
+                                class="ticket-pts">3 pts</span></div>
+                    </div>
+                    <div class="kanban-ticket">
+                        <div class="ticket-id">NAV-106 · Sprint 3</div>
+                        <div class="ticket-title">Build confidence score API endpoint (REST) for downstream consumption
+                        </div>
+                        <div class="ticket-footer"><span class="ticket-type tt-task">Task</span><span
+                                class="ticket-pts">2 pts</span></div>
+                    </div>
+                </div>
+
+                <div class="kanban-col col-done">
+                    <div class="kanban-col-header">
+                        <span class="kanban-col-title">Done</span>
+                        <span class="kanban-col-count">5</span>
+                    </div>
+                    <div class="kanban-ticket">
+                        <div class="ticket-id">NAV-001 · Sprint 1</div>
+                        <div class="ticket-title">Database schema design — Trade_Ledger, Custodian_Feed, Break_History
+                        </div>
+                        <div class="ticket-footer"><span class="ticket-type tt-task">Task</span><span
+                                class="ticket-pts">5 pts</span></div>
+                    </div>
+                    <div class="kanban-ticket">
+                        <div class="ticket-id">NAV-002 · Sprint 1</div>
+                        <div class="ticket-title">SWIFT MT940 &amp; MT535 file parser and DB ingestion service</div>
+                        <div class="ticket-footer"><span class="ticket-type tt-story">Story</span><span
+                                class="ticket-pts">8 pts</span></div>
+                    </div>
+                    <div class="kanban-ticket">
+                        <div class="ticket-id">NAV-051 · Sprint 2</div>
+                        <div class="ticket-title">Feature engineering pipeline — price delta, CA flags, break age</div>
+                        <div class="ticket-footer"><span class="ticket-type tt-task">Task</span><span
+                                class="ticket-pts">5 pts</span></div>
+                    </div>
+                    <div class="kanban-ticket">
+                        <div class="ticket-id">NAV-052 · Sprint 2</div>
+                        <div class="ticket-title">SQL training data extraction query — labelled feature dataset</div>
+                        <div class="ticket-footer"><span class="ticket-type tt-story">Story</span><span
+                                class="ticket-pts">3 pts</span></div>
+                    </div>
+                    <div class="kanban-ticket">
+                        <div class="ticket-id">NAV-053 · Sprint 2</div>
+                        <div class="ticket-title">Historical volatility computation (30-day rolling annualised)</div>
+                        <div class="ticket-footer"><span class="ticket-type tt-task">Task</span><span
+                                class="ticket-pts">2 pts</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /page-wrap -->
+
+    <footer
+        style="position:relative;z-index:1;text-align:center;padding:2.5rem 2rem;color:var(--muted);font-size:0.8rem;border-top:1px solid var(--border)">
+        <div style="margin-bottom:0.3rem">Phase 05 — Agile Epics &amp; User Stories &nbsp;·&nbsp; NAV-AI Reconciliation
+            Engine</div>
+        <div>Developed by <span style="color:var(--accent)">Prakush Shende</span> &nbsp;·&nbsp; <span
+                style="color:var(--gold)">Demo Version</span></div>
+    </footer>
+</body>
+
+</html>
